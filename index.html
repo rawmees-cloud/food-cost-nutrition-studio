@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="author" content="Ramesh k.c"/>
+<title>Food Cost &amp; Nutrition Studio — Credit by Ramesh k.c</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.4}
+.hidden{display:none!important}
+.flex{display:flex}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}
+.space-y-3>*+*{margin-top:12px}.space-y-4>*+*{margin-top:16px}.space-y-5>*+*{margin-top:20px}.space-y-6>*+*{margin-top:24px}
+.grid{display:grid}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tab-active{background:#0f172a!important;color:#fff!important;border-color:#0f172a!important}
+.tab-inactive{background:#fff!important;color:#334155!important;border-color:#e2e8f0!important}
+header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e2e8f0}
+.container-wrap{max-width:1280px;margin:0 auto;padding:12px 16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent;gap:6px}
+.btn-dark{background:#0f172a;color:#fff}.btn-light{background:#fff;color:#334155;border-color:#cbd5e1}
+.btn-emerald{background:#059669;color:#fff}.btn-emerald-soft{background:#ecfdf5;color:#065f46;border-color:#10b981}
+.btn-rose{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+input,select{border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:13px;color:#0f172a;background:#fff;outline:none;width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#fff;color:#64748b;font-size:11px;font-weight:700;text-align:left;padding:10px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.kpi{border:1px solid #e2e8f0;border-radius:14px;padding:14px;background:#fff}
+.kpi .lbl{font-size:12px;font-weight:700;color:#64748b}
+.kpi .val{font-size:20px;font-weight:800;margin-top:4px}
+.scale-pill{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.scale-pill.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.nf-card{border:1px solid #e2e8f0;border-radius:16px;padding:16px;background:#fff}
+.nf-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:14px}
+.nf-row:last-child{border-bottom:none}.nf-row b{font-weight:800}
+.nf-total-line{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:12px}
+.micro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.micro-card{border:1px solid #e2e8f0;border-radius:12px;padding:10px;background:#fff}
+.micro-top{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#64748b}
+.micro-val{font-size:18px;font-weight:800;margin-top:3px}
+.micro-sub{font-size:11px;color:#64748b}
+.bar{height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:6px}.bar>div{height:100%;border-radius:999px}
+.cat-pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:#f1f5f9;color:#334155}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#0f172a;color:#fff;font-size:11px;font-weight:800}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:12px}
+.cloud-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.cloud-ok{background:#ecfdf5;color:#065f46;border-color:#10b981}
+.cloud-err{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+</style>
+</head>
+<body>
+<header>
+<div class="container-wrap">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div>
+<h1 style="margin:0;font-size:18px;font-weight:800">Food Cost &amp; Nutrition Studio</h1>
+<p style="margin:0;font-size:12px;color:#64748b">Credit by Ramesh k.c • 750+ Menu Items • 120 Sub-Recipes • In-App Menu Editor • Cloud Sync Ready</p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span id="cloudStatusBadge" class="cloud-badge">☁ Local Only</span>
+<label style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700">Currency:
+<select id="currencySelect" style="border:none;background:transparent;font-weight:700;width:auto;padding:2px"><option value="AED">DHS (AED)</option><option value="USD">USD ($)</option><option value="NPR">NPR (रू)</option></select></label>
+<button id="cloudSyncBtn" class="btn btn-light" title="Reload from Supabase">☁ Sync</button>
+<button id="printBtnTop" class="btn btn-dark">🖨 Print / PDF Manual</button>
+<button id="resetDemoBtn" class="btn btn-light">Reset</button>
+</div>
+</div>
+<nav class="flex gap-2 overflow-x-auto" style="padding-top:10px;padding-bottom:12px">
+<button data-tab="calculator" class="nav-tab btn tab-active" style="white-space:nowrap">Calculator</button>
+<button data-tab="signature" class="nav-tab btn tab-inactive" style="white-space:nowrap">Signature Menu</button>
+<button data-tab="subrecipes" class="nav-tab btn tab-inactive" style="white-space:nowrap">Sub-Recipes</button>
+<button data-tab="engineering" class="nav-tab btn tab-inactive" style="white-space:nowrap">Menu Engineering</button>
+<button data-tab="codes" class="nav-tab btn tab-inactive" style="white-space:nowrap">Food Court DB</button>
+<button data-tab="editor" class="nav-tab btn tab-inactive" style="white-space:nowrap">✏ Menu Editor</button>
+</nav>
+</div>
+</header>
+
+<div id="toast" class="hidden" style="position:fixed;bottom:20px;right:20px;z-index:80;background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:700"></div>
+
+<!-- PRINT / DOWNLOAD MODAL -->
+<div id="printModal" class="hidden no-print" style="position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto">
+  <div class="card" style="max-width:520px;width:100%;max-height:92vh;overflow-y:auto">
+    <div class="flex justify-between items-center gap-2" style="margin-bottom:10px">
+      <h3 style="margin:0;font-size:16px;font-weight:800">Print / Download PDF Manual</h3>
+      <button id="closePrintModal" class="btn btn-light" style="padding:4px 10px">✕</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:12px;color:#64748b">1. Choose what to export:</p>
+    <div class="space-y-2" id="printTypeList">
+      <button data-print-type="recipe" class="btn btn-dark" style="width:100%">🍽 Current Recipe Manual (Cost + Nutrition)</button>
+      <button data-print-type="signature" class="btn btn-light" style="width:100%">📖 Signature Menu Manual (All Categories)</button>
+      <button data-print-type="subrecipes" class="btn btn-light" style="width:100%">🥣 Sub-Recipes Manual (120 Components)</button>
+      <button data-print-type="engineering" class="btn btn-light" style="width:100%">📊 Menu Engineering Report (Category by Category)</button>
+      <button data-print-type="codes" class="btn btn-light" style="width:100%">🗂 Food Court DB / Receiving Report</button>
+    </div>
+    <hr style="margin:14px 0;border:none;border-top:1px solid #e2e8f0"/>
+    <p style="margin:0 0 8px;font-size:12px;color:#64748b">2. Choose how to save it (mobile-safe):</p>
+    <div class="flex flex-col gap-2">
+      <button id="confirmDownloadPdfBtn" class="btn btn-emerald" style="width:100%">⬇ Generate &amp; Download Real PDF (.pdf)</button>
+      <button id="sharePdfBtn" class="btn btn-emerald-soft" style="width:100%">📲 Share / Save PDF via Phone Sheet</button>
+      <button id="openPrintTabBtn" class="btn btn-dark" style="width:100%">🖨 Open Printable Page &amp; Print / Save PDF</button>
+      <button id="downloadHtmlManualBtn" class="btn btn-light" style="width:100%">⬇ Download Printable Manual (.html)</button>
+      <button id="exportCsvModalBtn" class="btn btn-light" style="width:100%">📄 Export Current Recipe (.csv)</button>
+    </div>
+    <div id="downloadStatus" class="hidden" style="margin-top:12px;padding:10px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:12px;font-size:12px">
+      <div id="downloadStatusText" style="font-weight:700;color:#065f46;margin-bottom:8px"></div>
+      <div class="flex flex-wrap gap-2">
+        <button id="openPdfNewTabBtn" class="btn btn-dark" style="flex:1;font-size:12px">🔗 Open PDF in New Tab</button>
+        <button id="sharePdfFallbackBtn" class="btn btn-emerald" style="flex:1;font-size:12px">📲 Share PDF</button>
+        <button id="copyPdfInfoBtn" class="btn btn-light" style="flex:1;font-size:12px">📋 Info / Retry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="container-wrap space-y-6" style="padding-top:16px;padding-bottom:28px">
+<section id="tab-calculator" class="tab-panel space-y-5">
+<div class="card space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<input id="dishNameInput" type="text" value="Eggs Benedict (Smoked Salmon)" style="font-size:16px;font-weight:800;flex:1;min-width:220px"/>
+<div class="flex flex-wrap gap-2">
+<button id="printRecipeBtn" class="btn btn-dark">🖨 Print Recipe</button>
+<button id="downloadPdfRecipeBtn" class="btn btn-emerald-soft">⬇ PDF</button>
+<button id="exportCsvBtn" class="btn btn-emerald-soft">CSV</button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;max-width:140px">PAX:<input id="paxInput" type="number" min="1" value="1"/></label>
+<label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;max-width:160px">Scale:<input id="scaleInput" type="number" min="0.1" step="0.05" value="1"/></label>
+<select id="calcCategorySelect" style="width:auto;min-width:170px"></select>
+<select id="autoFoodDropdown" style="width:auto;min-width:230px"></select>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="kpi"><div class="lbl">Total Cost</div><div id="kpiTotalCost" class="val">AED 11.29</div></div>
+<div class="kpi"><div class="lbl">Cost / PAX</div><div id="kpiCostPerPax" class="val">AED 11.29</div></div>
+<div class="kpi"><div class="lbl">Suggested Price (Incl. VAT)</div><div id="kpiSuggestedPrice" class="val" style="color:#047857">AED 39.52</div></div>
+<div class="kpi"><div class="lbl">Food Cost %</div><div id="kpiFcPct" class="val" style="color:#1d4ed8">30.0%</div></div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<label style="font-size:13px;font-weight:700">Target FC %<input id="targetFoodCostInput" type="number" min="5" max="95" value="30" style="margin-top:4px"/></label>
+<label style="font-size:13px;font-weight:700">VAT / Taxes %<input id="vatPercentInput" type="number" min="0" max="50" step="0.5" value="5" style="margin-top:4px"/></label>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<button id="addRowBtn" class="btn btn-emerald">+ Add Ingredient / Sub-Recipe</button>
+<button id="applyJanaBtn" class="btn btn-light">Use Jana 29% / 15% Tax</button>
+</div>
+</div>
+
+<div class="card space-y-3">
+<h2 style="margin:0;font-size:15px;font-weight:800">Recipe Ingredients (Supports 120 Nested Sub-Recipes)</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th style="width:44%">Ingredient / Sub-Recipe</th><th style="width:16%">Grams</th><th style="width:10%">Yield%</th><th style="width:18%">Cost</th><th style="width:12%;text-align:right">Action</th></tr></thead>
+<tbody id="calcRowsBody"></tbody>
+<tfoot id="calcTotalsRow"></tfoot>
+</table>
+</div>
+</div>
+
+<div class="card space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div><h2 style="margin:0;font-size:16px;font-weight:800">Nutrition Facts</h2><p id="nutritionWeightNote" style="margin:2px 0 0;font-size:12px;color:#64748b">Scaled Weight: 0 g • 0 kcal / 100g</p></div>
+<div class="flex flex-wrap items-center gap-2">
+<button class="scale-pill" data-scale="0.5">0.5x</button><button class="scale-pill active" data-scale="1">1x</button><button class="scale-pill" data-scale="1.5">1.5x</button><button class="scale-pill" data-scale="2">2x</button>
+</div>
+</div>
+<div id="macroSplitBar" style="width:100%;height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:flex"></div>
+<div id="macroSplitLegend" class="flex flex-wrap gap-3" style="font-size:11px;color:#475569"></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+<div id="nutritionFactsPanel" class="nf-card"></div>
+<div id="microGrid" class="micro-grid"></div>
+</div>
+</div>
+</section>
+
+<section id="tab-signature" class="tab-panel hidden space-y-4">
+<div class="card flex flex-wrap items-center justify-between gap-3">
+<div><h2 style="margin:0;font-size:15px;font-weight:800">Signature Menu — Divided by Category</h2><p id="sigCountLabel" style="margin:0;font-size:12px;color:#64748b">Showing 0 dishes</p></div>
+<div class="flex flex-wrap items-center gap-2">
+<input id="sigSearchInput" type="search" placeholder="Search all dishes..." style="width:200px"/>
+<select id="sigCategorySelect" style="width:auto"></select>
+<button id="printSigBtn" class="btn btn-dark">🖨 Print Menu</button>
+</div>
+</div>
+<div id="sigSections" class="space-y-5"></div>
+</section>
+
+<section id="tab-subrecipes" class="tab-panel hidden space-y-4">
+<div class="card space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 style="margin:0;font-size:15px;font-weight:800">Sub-Recipes, Cooking Methods &amp; Full Food Library</h2><p id="subCountLabel" style="margin:0;font-size:12px;color:#64748b">Showing 0 items</p></div>
+<div class="flex flex-wrap items-center gap-2">
+<input id="subSearchInput" type="search" placeholder="Search sub-recipes or menu..." style="width:180px"/>
+<select id="subLibrarySelect" style="width:auto;min-width:170px">
+<option value="subrecipes">Sub-Recipes Only (120)</option>
+<option value="allmenu">All Menu Dishes (750+)</option>
+<option value="combined">Combined Library (870+)</option>
+</select>
+<select id="subCategorySelect" style="width:auto"></select>
+<button id="printSubBtn" class="btn btn-dark">🖨 Print Manual</button>
+</div>
+</div>
+<div id="subStatsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+</div>
+<div id="subSections" class="space-y-5"></div>
+</section>
+
+<section id="tab-engineering" class="tab-panel hidden space-y-4">
+<div class="card space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<div><h2 style="margin:0;font-size:15px;font-weight:800">Menu Engineering — Category by Category</h2><p style="margin:2px 0 0;font-size:12px;color:#64748b">Divided by category • Ranked by GP AED • Jana Code • 29% FC • 15% Tax • GP AED • GP % • FC %</p></div>
+<div class="flex flex-wrap items-center gap-2">
+<select id="engCategorySelect" style="width:auto;min-width:180px"></select>
+<button id="printEngBtn" class="btn btn-dark">🖨 Print Report</button>
+<button id="engRefreshBtn" class="btn btn-light">Recalculate</button>
+</div>
+</div>
+<div id="engCategorySummary" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+</div>
+<div id="engSections" class="space-y-5"></div>
+</section>
+
+<section id="tab-codes" class="tab-panel hidden space-y-4">
+<div class="card flex flex-wrap items-center justify-between gap-3">
+<div><h2 style="margin:0;font-size:15px;font-weight:800">Food Court Ingredient Database</h2><p id="codesCountLabel" style="margin:0;font-size:12px;color:#64748b">Showing 0 ingredients</p></div>
+<div class="flex flex-wrap items-center gap-2">
+<input id="codesSearchInput" type="search" placeholder="Search ingredient or code..." style="width:200px"/>
+<select id="codesCategorySelect" style="width:auto"></select>
+<button id="printCodesBtn" class="btn btn-dark">🖨 Print DB</button>
+</div>
+</div>
+<div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table>
+<thead><tr><th>Code</th><th>Name</th><th>Category</th><th>Unit</th><th>Cost / kg</th><th>kcal/100g</th><th>Prot</th><th>Fat</th><th>Carbs</th></tr></thead>
+<tbody id="codesTableBody"></tbody>
+</table></div></div>
+</section>
+
+<!-- ================= IN-APP MENU EDITOR SECTION ================= -->
+<section id="tab-editor" class="tab-panel hidden space-y-4">
+  <div class="card space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 style="margin:0;font-size:16px;font-weight:800">✏ In-App Menu Editor</h2>
+        <p style="margin:2px 0 0;font-size:12px;color:#64748b">Add, edit or delete dishes, sub-recipes, ingredients &amp; categories here. No code changes needed. Saves to this device + Supabase.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-editor-tab="dish" class="btn btn-dark">Dish</button>
+        <button type="button" data-editor-tab="sub" class="btn btn-light">Sub-Recipe</button>
+        <button type="button" data-editor-tab="ing" class="btn btn-light">Ingredient</button>
+        <button type="button" data-editor-tab="cat" class="btn btn-light">Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISH EDITOR -->
+  <div id="edPanel-dish" class="card space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="edDishSelect" style="flex:1;min-width:240px;max-width:560px"></select>
+      <button id="edDishNewBtn" type="button" class="btn btn-emerald-soft">+ New Dish</button>
+      <button id="edDishDeleteBtn" type="button" class="btn btn-rose">Delete Dish</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <label style="font-size:12px;font-weight:700">Dish Name<input id="edDishName" type="text" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Category<select id="edDishCategory" style="margin-top:3px"></select></label>
+      <label style="font-size:12px;font-weight:700">Method / Cooking<input id="edDishMethod" type="text" style="margin-top:3px" placeholder="e.g. Grill / Bake"/></label>
+      <label style="font-size:12px;font-weight:700">Jana / Menu Code<input id="edDishCode" type="text" style="margin-top:3px" placeholder="e.g. 1022-62"/></label>
+      <label style="font-size:12px;font-weight:700">PAX<input id="edDishPax" type="number" min="1" value="1" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Menu Price Override (optional)<input id="edDishMenuPrice" type="number" step="0.01" min="0" style="margin-top:3px" placeholder="Leave empty = auto"/></label>
+      <label style="font-size:12px;font-weight:700;grid-column:1/-1">Description<input id="edDishDesc" type="text" style="margin-top:3px"/></label>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 style="margin:0;font-size:14px;font-weight:800">Ingredients / Nested Sub-Recipes</h3>
+      <button id="edDishAddRow" type="button" class="btn btn-dark">+ Add Ingredient</button>
+    </div>
+    <div id="edDishRows" class="space-y-2"></div>
+    <div id="edDishSummary" style="font-size:12px;font-weight:700;color:#334155"></div>
+    <div class="flex flex-wrap gap-2">
+      <button id="edDishSave" type="button" class="btn btn-emerald">💾 Save Dish</button>
+      <button id="edDishSaveCopy" type="button" class="btn btn-light">Save as Copy</button>
+      <button id="edDishClear" type="button" class="btn btn-light">Clear / New</button>
+    </div>
+  </div>
+
+  <!-- SUB-RECIPE EDITOR -->
+  <div id="edPanel-sub" class="card space-y-3 hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="edSubSelect" style="flex:1;min-width:240px;max-width:560px"></select>
+      <button id="edSubNewBtn" type="button" class="btn btn-emerald-soft">+ New Sub-Recipe</button>
+      <button id="edSubDeleteBtn" type="button" class="btn btn-rose">Delete Sub-Recipe</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <label style="font-size:12px;font-weight:700">Sub-Recipe Name<input id="edSubName" type="text" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Cooking Method Group<select id="edSubGroup" style="margin-top:3px"></select></label>
+      <label style="font-size:12px;font-weight:700">Method Detail<input id="edSubMethod" type="text" style="margin-top:3px" placeholder="e.g. Bake / Grill"/></label>
+      <label style="font-size:12px;font-weight:700">Yield (grams)<input id="edSubYield" type="number" min="1" value="500" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700;grid-column:1/-1">Description<input id="edSubDesc" type="text" style="margin-top:3px"/></label>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 style="margin:0;font-size:14px;font-weight:800">Components (Ingredients / Nested Sub-Recipes)</h3>
+      <button id="edSubAddRow" type="button" class="btn btn-dark">+ Add Component</button>
+    </div>
+    <div id="edSubRows" class="space-y-2"></div>
+    <div id="edSubSummary" style="font-size:12px;font-weight:700;color:#334155"></div>
+    <div class="flex flex-wrap gap-2">
+      <button id="edSubSave" type="button" class="btn btn-emerald">💾 Save Sub-Recipe</button>
+      <button id="edSubClear" type="button" class="btn btn-light">Clear / New</button>
+    </div>
+  </div>
+
+  <!-- INGREDIENT EDITOR -->
+  <div id="edPanel-ing" class="card space-y-3 hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="edIngSelect" style="flex:1;min-width:240px;max-width:560px"></select>
+      <button id="edIngNewBtn" type="button" class="btn btn-emerald-soft">+ New Ingredient</button>
+      <button id="edIngDeleteBtn" type="button" class="btn btn-rose">Delete Ingredient</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <label style="font-size:12px;font-weight:700">Code<input id="edIngCode" type="text" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Name<input id="edIngName" type="text" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Category<select id="edIngCategory" style="margin-top:3px"></select></label>
+      <label style="font-size:12px;font-weight:700">Unit<input id="edIngUnit" type="text" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Cost / kg (AED)<input id="edIngCost" type="number" step="0.01" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">kcal / 100g<input id="edIngKcal" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Protein g<input id="edIngProtein" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Fat g<input id="edIngFat" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Carbs g<input id="edIngCarbs" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Fiber g<input id="edIngFiber" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Sugar g<input id="edIngSugar" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Sodium mg<input id="edIngSodium" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Potassium mg<input id="edIngK" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Calcium mg<input id="edIngCa" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Phosphorus mg<input id="edIngP" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Magnesium mg<input id="edIngMg" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Iron mg<input id="edIngFe" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Zinc mg<input id="edIngZn" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+      <label style="font-size:12px;font-weight:700">Vitamin C mg<input id="edIngVc" type="number" step="0.1" min="0" style="margin-top:3px"/></label>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="edIngSave" type="button" class="btn btn-emerald">💾 Save Ingredient</button>
+      <button id="edIngClear" type="button" class="btn btn-light">Clear / New</button>
+    </div>
+  </div>
+
+  <!-- CATEGORY MANAGER -->
+  <div id="edPanel-cat" class="card space-y-3 hidden">
+    <h3 style="margin:0;font-size:14px;font-weight:800">Menu Categories &amp; Dish Counts</h3>
+    <div id="edCategoryList" class="flex flex-wrap gap-2"></div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <input id="edNewCategory" type="text" placeholder="New category name" style="max-width:260px"/>
+      <button id="edAddCategory" type="button" class="btn btn-emerald">+ Add Category</button>
+    </div>
+    <p style="font-size:12px;color:#64748b">Custom categories immediately appear in the Dish Category dropdown. Changes save to this device + Supabase.</p>
+  </div>
+</section>
+</main>
+<footer style="text-align:center;font-size:12px;color:#64748b;padding:20px">Credit by Ramesh k.c • App crate</footer>
+
+<script>
+/* ================= SUPABASE CONFIG ================= */
+const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR-ANON-PUBLIC-KEY';
+
+let sbClient = null;
+if (window.supabase && !SUPABASE_URL.includes('YOUR-') && !SUPABASE_ANON_KEY.includes('YOUR-')) {
+  try { sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch(e){}
+}
+function setCloudBadge(text, cls){
+  const el=document.getElementById('cloudStatusBadge'); if(!el)return;
+  el.textContent=text; el.classList.remove('cloud-ok','cloud-err'); if(cls)el.classList.add(cls);
+}
+async function fcCloudLoadAll(){
+  if(!sbClient){setCloudBadge('☁ Local Only','');return false;}
+  setCloudBadge('☁ Connecting...','');
+  try{
+    const { data, error } = await sbClient.from('fc_kv_store').select('key,value');
+    if(error) throw error;
+    (data||[]).forEach(row=>{
+      const val = typeof row.value === 'string' ? row.value : JSON.stringify(row.value);
+      try{ localStorage.setItem(row.key, val); }catch(e){}
+    });
+    setCloudBadge('☁ Cloud Synced','cloud-ok'); return true;
+  }catch(err){ setCloudBadge('☁ Local (Cloud error)','cloud-err'); return false; }
+}
+let fcCloudTimer=null;
+function fcCloudQueueSave(key,val){
+  if(!sbClient)return;
+  clearTimeout(fcCloudTimer);
+  fcCloudTimer=setTimeout(async()=>{
+    try{
+      await sbClient.from('fc_kv_store').upsert({ key, value: val, updated_at: new Date().toISOString() }, { onConflict:'key' });
+      setCloudBadge('☁ Cloud Saved','cloud-ok');
+    }catch(err){ setCloudBadge('☁ Local (Save error)','cloud-err'); }
+  }, 600);
+}
+
+const CURRENCY_RATES={AED:{symbol:'AED ',rate:1},USD:{symbol:'$',rate:.2723},NPR:{symbol:'NPR ',rate:36.5}};
+const DV={kcal:2000,fat:78,carbs:275,fiber:28,sugar:50,protein:50,sodium:2300,k:4700,ca:1300,p:1250,mg:420,fe:18,zn:11,vc:90};
+
+const BASE_FOOD_COURT_DB=[
+{code:'1250007',name:'Whole Eggs Fresh Medium',category:'Dairy',unit:'CASE 10 TRAY',costPerKgAed:18,kcal:155,protein:13,fat:11,carbs:1.1,fiber:0,sugar:1.1,sodium:124,k:126,ca:50,p:198,mg:12,fe:1.75,zn:1.29,vc:0},
+{code:'1119004',name:'Smoked Salmon Pre Sliced Chilled',category:'Fish',unit:'KG',costPerKgAed:120,kcal:117,protein:18.3,fat:4.3,carbs:0,fiber:0,sugar:0,sodium:1700,k:175,ca:11,p:215,mg:22,fe:.6,zn:.4,vc:0},
+{code:'D-01',name:'Unsalted Butter',category:'Dairy',unit:'KG',costPerKgAed:38,kcal:717,protein:.9,fat:81,carbs:.1,fiber:0,sugar:.1,sodium:11,k:40,ca:93,p:240,mg:73,fe:11.5,zn:2.2,vc:0},
+{code:'D-02',name:'Fresh Milk',category:'Dairy',unit:'LITER',costPerKgAed:6.5,kcal:61,protein:3.2,fat:3.3,carbs:4.8,fiber:0,sugar:5,sodium:43,k:150,ca:113,p:84,mg:10,fe:.03,zn:.4,vc:1},
+{code:'D-03',name:'Feta Cheese',category:'Dairy',unit:'KG',costPerKgAed:42,kcal:264,protein:14.2,fat:21.3,carbs:4.1,fiber:0,sugar:4.1,sodium:917,k:62,ca:493,p:337,mg:19,fe:.65,zn:2.9,vc:0},
+{code:'D-04',name:'Parmesan Cheese',category:'Dairy',unit:'KG',costPerKgAed:72,kcal:431,protein:38,fat:29,carbs:4.1,fiber:0,sugar:.9,sodium:1529,k:125,ca:1184,p:694,mg:44,fe:.82,zn:2.7,vc:0},
+{code:'PD-01',name:'Pizza Dough Base',category:'Bakery',unit:'KG',costPerKgAed:8,kcal:250,protein:8.5,fat:2,carbs:50,fiber:2,sugar:1.5,sodium:380,k:110,ca:20,p:95,mg:22,fe:1.2,zn:.7,vc:0},
+{code:'B-01',name:'Beef Tenderloin / Angus',category:'Butchery',unit:'KG',costPerKgAed:95,kcal:250,protein:26,fat:15,carbs:0,fiber:0,sugar:0,sodium:55,k:318,ca:18,p:198,mg:21,fe:2.6,zn:4.8,vc:0},
+{code:'P-01',name:'Chicken Breast Fillet',category:'Poultry',unit:'KG',costPerKgAed:28,kcal:165,protein:31,fat:3.6,carbs:0,fiber:0,sugar:0,sodium:74,k:284,ca:45,p:220,mg:29,fe:.7,zn:1.5,vc:0},
+{code:'S-01',name:'Atlantic Salmon Fillet',category:'Fish',unit:'KG',costPerKgAed:78,kcal:208,protein:20,fat:13,carbs:0,fiber:0,sugar:0,sodium:59,k:363,ca:9,p:240,mg:27,fe:.3,zn:.6,vc:0},
+{code:'S-02',name:'White Fish Fillet (Hamour)',category:'Fish',unit:'KG',costPerKgAed:55,kcal:96,protein:20,fat:1.5,carbs:0,fiber:0,sugar:0,sodium:65,k:380,ca:20,p:210,mg:28,fe:.4,zn:.5,vc:0},
+{code:'S-03',name:'Anchovy Fillets',category:'Seafood',unit:'KG',costPerKgAed:85,kcal:210,protein:29,fat:9.7,carbs:0,fiber:0,sugar:0,sodium:3668,k:383,ca:147,p:174,mg:41,fe:3.3,zn:1.7,vc:0},
+{code:'V-01',name:'Roma Tomato',category:'Vegetable',unit:'KG',costPerKgAed:6,kcal:18,protein:.9,fat:.2,carbs:3.9,fiber:1.2,sugar:2.6,sodium:5,k:237,ca:10,p:24,mg:11,fe:.27,zn:.17,vc:30},
+{code:'V-02',name:'Red Onion',category:'Vegetable',unit:'KG',costPerKgAed:4.5,kcal:40,protein:1.1,fat:.1,carbs:9.3,fiber:1.7,sugar:4.2,sodium:4,k:146,ca:23,p:29,mg:10,fe:.21,zn:.17,vc:7.4},
+{code:'V-03',name:'Cucumber',category:'Vegetable',unit:'KG',costPerKgAed:5.5,kcal:15,protein:.7,fat:.1,carbs:3.6,fiber:.5,sugar:1.7,sodium:2,k:147,ca:16,p:24,mg:13,fe:.28,zn:.2,vc:2.8},
+{code:'V-04',name:'Kalamata Olives',category:'Vegetable',unit:'KG',costPerKgAed:32,kcal:145,protein:1,fat:15.3,carbs:3.8,fiber:3.3,sugar:.5,sodium:735,k:42,ca:88,p:20,mg:41,fe:3.3,zn:.2,vc:.9},
+{code:'V-05',name:'Romaine Lettuce / Spinach',category:'Vegetable',unit:'KG',costPerKgAed:12,kcal:20,protein:1.6,fat:.3,carbs:3.3,fiber:2.1,sugar:1.2,sodium:28,k:247,ca:45,p:40,mg:20,fe:1.1,zn:.3,vc:15},
+{code:'V-06',name:'Fresh Garlic',category:'Vegetable',unit:'KG',costPerKgAed:12,kcal:149,protein:6.4,fat:.5,carbs:33,fiber:2.1,sugar:1,sodium:17,k:401,ca:181,p:153,mg:25,fe:1.7,zn:1.16,vc:31.2},
+{code:'V-07',name:'Capers',category:'Vegetable',unit:'KG',costPerKgAed:48,kcal:23,protein:2.4,fat:.9,carbs:4.9,fiber:3.2,sugar:.4,sodium:2348,k:40,ca:40,p:10,mg:33,fe:1.67,zn:.32,vc:4.3},
+{code:'BK-01',name:'Garlic Bread Croutons',category:'Bakery',unit:'KG',costPerKgAed:18,kcal:407,protein:11.9,fat:6.6,carbs:73.5,fiber:4.6,sugar:5.5,sodium:698,k:132,ca:43,p:115,mg:35,fe:1.6,zn:1.1,vc:0},
+{code:'C-01',name:'Mayonnaise / Tartar',category:'Sauces/Condiments',unit:'KG',costPerKgAed:19,kcal:680,protein:1,fat:75,carbs:.6,fiber:0,sugar:.6,sodium:635,k:20,ca:8,p:20,mg:1,fe:.2,zn:.1,vc:0},
+{code:'C-02',name:'Dijon Mustard',category:'Sauces/Condiments',unit:'KG',costPerKgAed:26,kcal:66,protein:4,fat:3.3,carbs:5.8,fiber:3.3,sugar:0,sodium:1135,k:142,ca:58,p:106,mg:46,fe:1.6,zn:.83,vc:.3},
+{code:'C-03',name:'Worcestershire Sauce',category:'Sauces/Condiments',unit:'KG',costPerKgAed:28,kcal:78,protein:0,fat:0,carbs:19.5,fiber:0,sugar:10,sodium:980,k:800,ca:100,p:60,mg:15,fe:1.3,zn:.2,vc:2},
+{code:'O-01',name:'Extra Virgin Olive Oil',category:'Oil',unit:'KG',costPerKgAed:38,kcal:884,protein:0,fat:100,carbs:0,fiber:0,sugar:0,sodium:2,k:1,ca:1,p:0,mg:0,fe:.56,zn:0,vc:0},
+{code:'F-01',name:'Fresh Lemon',category:'Fruit',unit:'KG',costPerKgAed:8,kcal:29,protein:1.1,fat:.3,carbs:9.3,fiber:2.8,sugar:2.5,sodium:2,k:138,ca:26,p:16,mg:8,fe:.6,zn:.06,vc:53},
+{code:'F-02',name:'Valencia Orange',category:'Fruit',unit:'KG',costPerKgAed:7,kcal:47,protein:.9,fat:.1,carbs:11.8,fiber:2.4,sugar:9.4,sodium:0,k:181,ca:40,p:14,mg:10,fe:.1,zn:.07,vc:53.2},
+{code:'PAS-01',name:'Penne Pasta Dry',category:'Pasta/Noodles',unit:'KG',costPerKgAed:12,kcal:350,protein:12,fat:1.5,carbs:72,fiber:3,sugar:2,sodium:20,k:180,ca:20,p:150,mg:60,fe:2,zn:1.5,vc:0},
+{code:'PAS-02',name:'Spaghetti Pasta Dry',category:'Pasta/Noodles',unit:'KG',costPerKgAed:11,kcal:350,protein:12,fat:1.5,carbs:72,fiber:3,sugar:2,sodium:20,k:180,ca:20,p:150,mg:60,fe:2,zn:1.5,vc:0},
+{code:'PAS-03',name:'Tagliatelle Pasta',category:'Pasta/Noodles',unit:'KG',costPerKgAed:16,kcal:350,protein:12,fat:1.5,carbs:72,fiber:3,sugar:2,sodium:20,k:180,ca:20,p:150,mg:60,fe:2,zn:1.5,vc:0},
+{code:'PAS-04',name:'Gnocchi Pasta',category:'Pasta/Noodles',unit:'KG',costPerKgAed:14,kcal:280,protein:8,fat:3,carbs:55,fiber:2,sugar:1,sodium:300,k:150,ca:30,p:110,mg:25,fe:1,zn:.8,vc:0},
+{code:'PAS-05',name:'Fusilli Pasta Dry',category:'Pasta/Noodles',unit:'KG',costPerKgAed:12,kcal:350,protein:12,fat:1.5,carbs:72,fiber:3,sugar:2,sodium:20,k:180,ca:20,p:150,mg:60,fe:2,zn:1.5,vc:0},
+{code:'PAS-06',name:'Lasagna Pasta Sheets',category:'Pasta/Noodles',unit:'KG',costPerKgAed:14,kcal:350,protein:12,fat:1.5,carbs:72,fiber:3,sugar:2,sodium:20,k:180,ca:20,p:150,mg:60,fe:2,zn:1.5,vc:0},
+{code:'1550001',name:'Cooking Cream',category:'Dairy',unit:'PACKET',costPerKgAed:22,kcal:340,protein:2.5,fat:35,carbs:3,fiber:0,sugar:3,sodium:30,k:100,ca:80,p:70,mg:8,fe:.1,zn:.3,vc:0},
+{code:'1549000',name:'Mozzarella Pizza Shredded Italy',category:'Dairy',unit:'KG',costPerKgAed:48,kcal:280,protein:22,fat:20,carbs:3,fiber:0,sugar:1,sodium:600,k:100,ca:500,p:350,mg:20,fe:.4,zn:2.2,vc:0},
+{code:'1240010',name:'Turkey Bacon',category:'Poultry',unit:'KG',costPerKgAed:42,kcal:220,protein:18,fat:16,carbs:1,fiber:0,sugar:.5,sodium:900,k:250,ca:10,p:180,mg:18,fe:1,zn:1.2,vc:0},
+{code:'1670012',name:'Truffle Sauce / Oil',category:'Pantry',unit:'BOTTLE 250 ML',costPerKgAed:180,kcal:400,protein:1,fat:42,carbs:4,fiber:0,sugar:1,sodium:200,k:30,ca:10,p:10,mg:5,fe:.2,zn:.1,vc:0},
+{code:'1729043',name:'Mushroom Fresh Holland',category:'Vegetable',unit:'KG',costPerKgAed:18,kcal:22,protein:3.1,fat:.3,carbs:3.3,fiber:1,sugar:2,sodium:5,k:318,ca:3,p:86,mg:9,fe:.5,zn:.5,vc:2.1},
+{code:'LAM-01',name:'Slow Cooked Lamb Ragout',category:'Butchery',unit:'KG',costPerKgAed:65,kcal:220,protein:20,fat:15,carbs:2,fiber:0,sugar:1,sodium:70,k:280,ca:15,p:170,mg:18,fe:2,zn:3.5,vc:0},
+{code:'1860070',name:'Fish Fingers Frozen',category:'Fish',unit:'KG',costPerKgAed:38,kcal:200,protein:12,fat:9,carbs:18,fiber:1,sugar:1,sodium:450,k:180,ca:25,p:120,mg:18,fe:.6,zn:.5,vc:0},
+{code:'1729013',name:'Potato Fries / Mash',category:'Vegetable',unit:'KG',costPerKgAed:12,kcal:120,protein:2,fat:3,carbs:22,fiber:2,sugar:.5,sodium:150,k:350,ca:12,p:50,mg:20,fe:.6,zn:.3,vc:8},
+{code:'1011-211',name:'Gelato / Ice Cream',category:'Dairy',unit:'KG',costPerKgAed:26.4,kcal:210,protein:3.5,fat:10,carbs:26,fiber:.5,sugar:24,sodium:60,k:150,ca:110,p:90,mg:10,fe:.1,zn:.4,vc:.5},
+{code:'BUN-01',name:'Brioche Mini Burger Bun',category:'Bakery',unit:'BOX 200 PIECE',costPerKgAed:18,kcal:290,protein:9,fat:6,carbs:52,fiber:2.5,sugar:5,sodium:450,k:130,ca:40,p:100,mg:30,fe:1.5,zn:1,vc:0},
+{code:'HOT-01',name:'Chicken Hot Dog Sausage',category:'Poultry',unit:'KG',costPerKgAed:35,kcal:230,protein:14,fat:17,carbs:6,fiber:0,sugar:1,sodium:800,k:180,ca:20,p:120,mg:15,fe:.9,zn:1.1,vc:0},
+{code:'1760010',name:'Black Beans / Lentils',category:'Grains/Dry',unit:'CAN',costPerKgAed:9,kcal:130,protein:9,fat:.5,carbs:22,fiber:8,sugar:1,sodium:200,k:350,ca:40,p:150,mg:45,fe:2.2,zn:1.2,vc:1},
+{code:'1660022',name:'Jasmine Rice',category:'Grains/Dry',unit:'BAG 5 KG',costPerKgAed:8,kcal:350,protein:7,fat:.6,carbs:78,fiber:1,sugar:0,sodium:2,k:115,ca:28,p:115,mg:25,fe:.8,zn:1.1,vc:0},
+{code:'1640011',name:'Rice Stick Noodles',category:'Pasta/Noodles',unit:'PACKET 400 G',costPerKgAed:10,kcal:350,protein:6,fat:.5,carbs:80,fiber:1.5,sugar:0,sodium:15,k:60,ca:20,p:80,mg:15,fe:.7,zn:.5,vc:0},
+{code:'1130003',name:'Lobster Tail Frozen',category:'Seafood',unit:'KG',costPerKgAed:140,kcal:95,protein:20,fat:1,carbs:0,fiber:0,sugar:0,sodium:210,k:230,ca:60,p:180,mg:30,fe:.4,zn:1.6,vc:0},
+{code:'1729202',name:'Eggplant Large',category:'Vegetable',unit:'KG',costPerKgAed:7,kcal:25,protein:1,fat:.2,carbs:6,fiber:3,sugar:3.5,sodium:2,k:229,ca:9,p:24,mg:14,fe:.23,zn:.16,vc:2.2},
+{code:'1540030',name:'Paneer Cheese',category:'Dairy',unit:'KG',costPerKgAed:34,kcal:265,protein:18,fat:20,carbs:3,fiber:0,sugar:2,sodium:20,k:138,ca:208,p:138,mg:15,fe:.2,zn:1.2,vc:0},
+{code:'1720011',name:'Sweet Potato / Yam',category:'Vegetable',unit:'BOX 4 PACKET',costPerKgAed:10,kcal:86,protein:1.6,fat:.1,carbs:20,fiber:3,sugar:4.2,sodium:55,k:337,ca:30,p:47,mg:25,fe:.6,zn:.3,vc:2.4},
+{code:'1969015',name:'Fresh Watermelon',category:'Fruit',unit:'BOTTLE 1.5 LITER',costPerKgAed:8,kcal:30,protein:.6,fat:.2,carbs:7.6,fiber:.4,sugar:6.2,sodium:1,k:112,ca:7,p:11,mg:10,fe:.24,zn:.1,vc:8.1}
+];
+
+const RECEIVING_RAW=`1110007|Fish Fresh Lady whole -Clean|KG
+1110008|Fish Mackeral Fresh|KG
+1110009|Fish Jesh whole Fresh|KG
+1110010|Fish Red Mullet Whole Fresh|KG
+1110013|Fish Fresh Sultan Ibrahim whole Fresh|KG
+1110014|Fish Sea Bream Whole Fresh|KG
+1110036|Fish Fresh Sea Bass Fillet (160g-200g)|KG
+1110039|Fish Sea Bream Whole 400-600gr- Gutted & Scaled Fresh|KG
+1119004|Fish Salmon Smoked Pre Sliced Norwegian/Chile Chilled|KG
+1120009|Fish Cod Frozen|KG
+1130003|Shell Fish Lobster tail 200/300 Frozen|KG
+1160007|Tuna Saku Frozen|KG
+1160009|Frozen Breaded Squid Rings|KG
+1160010|Fish Salmon Smoked Fillet Scotland Chilled|KG
+1169002|Fish Mackerel Pepper Smoked France Frozen|KG
+1210018|Chicken Bones Fresh|KG
+1210024|Chicken Breast 6oz Calibrate Tanmiah|PACKET
+1230002|Turkey Whole 8-10 Kg|KG
+1240010|Turkey Ham Thigh|KG
+1240031|Mosakhan Roll Chicken Frozen|PIECE
+1240032|Duck Foie GrasTerrine Block 1kg|KG
+1240035|Chicken Shawarma Skewer|KG
+1249005|Chicken Mortadella Plain|KG
+1250007|Eggs Whole Fresh Medium|CASE 10 TRAY
+1250012|Turkey Breast Frozen|KG
+1259002|Egg Quail Whole Fresh|BOX 18 PIECE
+1310005|Beef Brisket Chilled Brazil|KG
+1310006|Beef Tenderloin Brazilian Chilled|KG
+1310013|Beef Flank Steak Choice Chilled|KG
+1310014|Beef Striploin US Angus Chilled|KG
+1310035|Beef Tenderloin New zealand|KG
+1310039|Beef Striplion South African Chalmar Chilled|KG
+1310047|Beef ABG Black Angus Grain Fed Tenderloin Side Strap Off MB2+|KG
+1320007|Beef Short Ribs Brazil Frozen|KG
+1320012|Beef cube India Frozen - 18 kg|Case
+1320013|Beef Ground Wagyu Patty (8OZ) 200gm|KG
+1350005|Lamb Tongue Chilled|PIECE
+1370001|Sausage Beef Breakfast Frozen 30 grams|KG
+1370006|Beef Pastrami PS|KG
+1370026|Veal Ham Chilled Italian Vacuum Packed|KG
+1370036|Beef Ham Round .|KG
+1370049|Sausages Beef Cumberland Natural Casing Raw 60g-Frozen|KG
+1380002|Beef Liver Local Fresh|KG
+1510005|Milk SkimmedFresh 2 Ltr|BOTTLE 2 LITER
+1510012|Milk Full Cream Fresh 250 ml -|PIECE
+1510013|Milk Fresh Low Fat 250 ml|PIECE
+1519006|Milk Low Fat Fresh 2 Ltr|BOTTLE 2 LITER
+1519011|Milk Full Cream Fresh 2 Ltr|BOTTLE 2 LITER
+1519020|Milk Full Cream Fresh 3.78 Ltr|Gallon 3.78 Liter
+1530002|Yogurt Peach Apricot Stirred 125ml|PACKET 125 ML
+1530003|Yogurt Forest Fruit Stirred 125ml|PACKET 125 ML
+1530004|Yogurt Assorted Fruit Stirred 125ml x 6pcs|PACKET 125 ML
+1530010|Yogurt Plain Full Cream 170 ML|PIECE
+1539004|Yogurt Fruit Strawberry Portion 125 ml|PACKET 125 ML
+1539016|Yogurt Plain Low Fat Portion 125 ml|PACKET 125 ML
+1539018|Yogurt Fruit Mango Portion 125 ml|PACKET 125 ML
+1539020|Yogurt Plain Low Fat Portion 170 m|CASE 4 PACKET
+1539022|Labneh Ball Plain in Olive Oil|KG
+1539023|Labneh Ball Zaatar in Olive Oil|KG
+1539025|Labneh Ball Chilli in Olive Oil|KG
+1539031|Yogurt Plain Full Cream 2 Kg|TUBE 2 KG
+1539043|Yogurt plant-based Natural Tub 1 Kg|TUBE 1 KG
+1540002|Cheese Cherry Mozzarella|KG
+1540017|Cheese Shilal|KG
+1540021|Cheese Baladi|Tube 2.5 kg
+1540030|Cheese Paneer|KG
+1540032|Cheese Mozzarella Pizza 2 Kg Diced|KG
+1540033|Cheese Cream Philadelphia 1.65|Tin 1.6 kg
+1540065|Cheese Mimollete - 2kg|KG
+1540068|Goat Cheese Labneh Dry Pepper - 2KG|BOTTLE 2 KG
+1540074|Cheese Kiri - 16 x 400 Gms|BOX 16 PIECE
+1540079|Cheese Moine Fleuro|PIECE
+1549000|Cheese Mozzarella Pizza Shredded Italy|KG
+1549004|Cheese Mozzarella Buffalo 125 gm Italy|BOX 8 PACKET
+1549006|Cheese Mozzarella Pizza Block 1 Kg Italy|PIECE 1 KG
+1549017|Cheese Edam Ball Holland|KG
+1549020|Cheese Brie Wheel France|KG
+1549021|Cheese Burrata 120 gm Italy|PACKET 120 G
+1549025|Cheese Cottage|KG
+1549032|Cheese Goat 180gm France|PACKET 180 G
+1549034|Cheese Gorgonzola Italy|KG
+1550001|Cream Sour 1Ltr|PACKET
+1570001|Labneh Ball Plain|Tube 3 kg
+1570002|Labneh Ball Chili|Tube 3 kg
+1570003|Labneh Ball Black Seed|Tube 3 kg
+1570004|Labneh Ball Zatar|Tube 3 kg
+1570005|Labneh Ball Mint|Tube 3 kg
+1570006|Labneh Hard Plain|Tube 3 kg
+1570008|Labnah Balls In Olive Oil|PIECE 5 KG
+1570013|Idly frozen|PIECE
+1570016|Labneh Ball Chili 3 kg|Bucket
+1570017|Labneh Ball Black Seed 3 kg|Bucket
+1570018|Labneh Ball Plain 3 kg|Bucket
+1570019|Labneh Ball Mint 3 kg|Bucket
+1630006|Cardamom Whole Green|KG
+1630014|Grain Fennel Seeds|PACKET
+1639003|Grains Cous Cous 500gm|PACKET 500 G
+1639017|Grains Freekeh|KG
+1640011|Noodles Rice Stick 400g|PACKET 400 G
+1640012|Noodles Glass 250gm PACKET 200 G|PACKET 200 G
+1640023|Pasta Gnocchi|KG
+1640027|Pasta Pappardelle|PACKET
+1640034|Pasta Toasted Fregola 500g|PACKET
+1649003|Pasta Tagliatelle 500gm|PACKET 500 G
+1650025|Grains Harees UAE|KG
+1650027|Fruits Lemon Dried|KG
+1650029|Veg Moghbrbya Dried|KG
+1650033|Grains Bourgul Brown Fine|KG
+1650044|Semolina gm|KG
+1650050|Chicken Stock Powder 1.1kg|Tub 1.1 kg
+1650059|Pearl Barley 500 Grm|PACKET 500 G
+1650060|Taco Shell|Packet 195 g
+1650086|Frozen Daal Vada|PIECE
+1650087|Chips Tottilla Corn - Assorted color|BOX
+1660001|Rice American Chef-way Bag 45 kg|Bag 45 kg
+1660022|Rice Jasmin|BAG 5 KG
+1660024|Cereal Rice Flakes|KG
+1669000|Rice Japanese 20Kg|BAG 20 KG
+1669006|Flour Gram Besan 1kg|PACKET 1 KG
+1669011|Rice Calrose / Egyptian 1 Kg|BAG 2 KG
+1670012|Oil Truffle White 250 ML|BOTTLE 250 ML
+1680020|Biscut For Cheese (jacobs)|Tin 900 g
+1680045|Dahi Vada|KG
+1680048|Pani Puri|PIECE
+1680109|Bread Arabic Baladi Sliced|PACKET
+1680113|Savoury Cones Bamboo Charcoal Cone 83 X 6g -LRN|BOX
+1680114|Savoury Black Sesame Cone 84 x 6gr- LRN|BOX
+1690006|Seven Spice|KG
+1690011|Kabsa Powder|Packet 300 g
+1690013|Al Thai Spice|Packet 40 g
+1690023|Sumac Powder|KG
+1690024|Dry Mint|KG
+1690025|Dryer Green Zatar Powder|KG
+1690038|Kasuri Methi 100 G|PACKET 100 G
+1690040|Cloves Whole|KG
+1690056|Spice Green pepper corn 800grm|BOTTLE
+1690057|Spice Curry Powder Madras 500 Grams Tin|TIN 500 G
+1690058|Spice Black Caraway Seeds|BAG 1 KG
+1699003|Spices Curry Powder Madras 50gm|TIN 50 G
+1699011|Molokhiya Dried|KG
+1699014|Spices Star Anis|KG
+1699019|Herb Bay Leaves Dried|KG
+1699027|Spices Chili Whole Dried|KG
+1699030|Spices Cinamon Stick|KG
+1699034|Herb Oregano Dried|KG
+1710002|Fruit Fresh Blueberry Holland|PACKET 125 G
+1710006|Fruit Water Melon Australian|KG
+1710007|Fruit Strawberry Fresh Local|KG
+1710008|Fruits Strawberry Local - kg|KG
+1710011|Fruit Fresh Pineapple Honey Glow|KG
+1719000|Fruit Pears Australia/USA|KG
+1719001|Fruit Orange South Africa|KG
+1719002|Fruit Orange Lebanon|KG
+1719003|Fruit Orange for Basket US|KG
+1719009|Fruit Peaches Australia|KG
+1719011|Fruit Lychees Australia|KG
+1719012|Fruit Passion Fruit Kenya|KG
+1719014|Fruit Melon Sweet Oman|KG
+1719015|Fruit Melon Honey Dew Australia|KG
+1719016|Fruit Mangosteen Thailand|KG
+1719020|Fruit Pears Baby Spain|KG
+1719021|Fruit Mandarin Holland/Australia|KG
+1719022|Fruit Pomegranate India|KG
+1719023|Fruit Longan Fruit Thailand|KG
+1719027|Fruit Water Melon Round India|KG
+1719028|Fruit Water Melon Long Iran|KG
+1719032|Fruit Strawberries US|KG
+1719038|Fruit Plums Red Imported|KG
+1719039|Fruit Rambuttan Thailand|KG
+1719040|Fruit Physalis Fruit 100 gm Colombia|PACKET 100 G
+1719041|Fruit Pomegranate Spain|KG
+1719042|Fruit Red Current Fruit 125gm Holland|PACKET 125 G
+1719043|Fruit Plums Yellow Imported|KG
+1719049|Fruit Pineapple Philippine|KG
+1719052|Fruit Rasberry 125 gm Holland|POT 125 G
+1719053|Fruit Banana Baby India|KG
+1719061|Fruit Blackberry 150 gm Holland|PACKET 150 G
+1719064|Fruit Blackberry 125 gm Holland|PACKET 125 G
+1719065|Fruit Coconut Grated Fresh India|KG
+1719067|Fruit Apple Green (L) US/Chile/SA|KG
+1719068|Fruit Banana Chiquita Delmonte Philipines|KG
+1719071|Fruit Avocado Australia|KG
+1719073|Fruit Apple Red US/Chile/SA|KG
+1719074|Fruit Apple Green (M) US/Chile/SA|KG
+1719076|Fruit Lime India|KG
+1719080|Fruit Lemon Africa|KG
+1719082|Fruit Apple Gala Royal US|KG
+1719083|Fruit Kiwi Fruit NZ/Australia|KG
+1719085|Fruit Honey Dew Australia|KG
+1719088|Fruit Grapes White US|KG
+1719092|Fruit Grapes Red US/S.A.|KG
+1719093|Fruit Figs Australia|KG
+1719097|Fruit Grapes Green US|KG
+1719101|Fruit Figs Brazil|KG
+1719103|Fruit Grape Fruit Red Middle East|KG
+1719104|Fruit Grape Fruit Holland|KG
+1719106|Fruit Dragon Fruit Thailand|KG
+1720001|Jalapeno Fresh|KG
+1720002|Beet Root Yellow|KG
+1720004|Veg Baby Gem|KG
+1720007|Tomato Cherry Red On Vine|KG
+1720011|Sweet Potato Fries 2.5 Kg|BOX 4 PACKET
+1720013|Veg. Lettuce Kale Green|KG
+1720017|Kim-Chi|KG
+1720022|Veg. Affilla Mixed Cress (1x16)|BOX
+1720036|Veg. Tomato Round Local|KG
+1720069|Veg. Cherry Tomato On Vine Local - kg|KG
+1729002|Veg. Pandan Leaves Thailand|KG
+1729005|Veg. Onions Large Graded India|KG
+1729007|Veg. Parsley Egypt|KG
+1729010|Veg. Parsley Middle East|KG
+1729013|Veg. Potato Baby Holland|KG
+1729014|Veg. Potato Baking Leb/Oman|KG
+1729016|Veg. Potato Big Leb/Oman|KG
+1729020|Veg. Mint Fresh Middle East|KG
+1729024|Veg. Marrow Baby Middle East|KG
+1729026|Veg. Lettuce Iceberg Holland|KG
+1729028|Veg. Pumpkin Red Iran|KG
+1729032|Veg. Lettuce Rocca Holland|KG
+1729033|Veg. Lettuce Romance Holland|KG
+1729034|Veg. Lime Leaves Thailand|KG
+1729035|Veg. Lolorosso Holland|KG
+1729036|Veg. Mushroom Button White Oman|KG
+1729037|Veg. Marrow Middle East|KG
+1729038|Veg. Onion Red Peeled India|KG
+1729040|Veg. Mushroom Brown Holland|KG
+1729041|Veg. Mushroom Enoki Holland|KG
+1729043|Veg. Mushroom Fresh Holland|KG
+1729045|Veg. Mushroom Portabelle Holland|KG
+1729051|Veg. Tomato Cherry Yellow Holland|KG
+1729056|Veg. Thyme Fresh Pot Holland|KG
+1729059|Veg. Tomato Middle East|KG
+1729063|Veg. Tomato Cherry Yellow Oman|KG
+1729066|Veg. Tomato Large Lebanese/Jordan|KG
+1729067|Veg. Tomato Plum Holland|KG
+1729071|Veg. Zatar Fresh Middle East|KG
+1729073|Veg. Zucchini Green Holland|KG
+1729076|Veg. Tomato Cherry Red Holland|KG
+1729077|Veg. Sakura Mix Holland|BOX
+1729078|Veg. Raddicchio Holland|KG
+1729081|Veg. Radish Red Holland|KG
+1729083|Veg. Radish White Holland|KG
+1729085|Veg. Roca Leaf Middle East|KG
+1729086|Veg. Rosemary 100 gm Holland|POT 100 G
+1729089|Veg. Sage Fresh 20 gm Holland|KG
+1729097|Veg. Spinach Baby Holland|KG
+1729098|Veg. Spring Onion Middle East|KG
+1729100|Veg. Zucchini Yellow Holland|KG
+1729106|Veg. Brussel Sprouts Australia|KG
+1729107|Veg. Brussel Sprouts Holland|KG
+1729113|Veg. Cabbage White Middle East/Iran|KG
+1729114|Veg. Broccoli Holland|KG
+1729115|Veg. Capsicum Green Middle East|KG
+1729117|Veg. Capsicum Red Holland|KG
+1729118|Veg. Capsicum Yellow Holland|KG
+1729120|Veg. Carrot US/Australia|KG
+1729123|Veg. Cauliflower Holland/Australia|KG
+1729124|Veg. Cauliflower Middle East|KG
+1729125|Veg. Celeriac Holland|KG
+1729126|Veg. Celery Australia|KG
+1729128|Veg. Capsicum Green Holland|KG
+1729129|Veg. Banana Leaves India|KG
+1729138|Veg. Asparagus Jumbo Thailand|KG
+1729142|Veg. Basil Leaf 100 gm Holland|PIECE 100 G
+1729143|Veg. Basil Leaf Middle East|KG
+1729145|Veg. Bean Sprout Holland|KG
+1729146|Veg. Bean Sprout Middle East|KG
+1729147|Veg. Beans Kenya|KG
+1729152|Veg. Beetroot Iran/India|KG
+1729155|Veg. Herbs Sage 20 gm Holland|POT 20 G
+1729161|Veg. Ginger China|KG
+1729163|Veg. Haaq/Kale (Gaanth Gobi) Local|KG
+1729164|Veg. Lettuce Baby Australia|KG
+1729166|Veg. Fennel Holland|KG
+1729167|Veg. Herbs Rosemary 20 gm Holland|POT 20 G
+1729169|Veg. Herbs Thyme Holland|POT 20 G
+1729172|Veg. Leeks baby Kenya|KG
+1729174|Veg. Leeks Holland Holland|KG
+1729175|Veg. Lemon Grass Thailand|KG
+1729177|Veg. Lettuce Middle East|KG
+1729178|Veg. Basil Fresh 20 gm Holland|POT 20 G
+1729184|Veg. Chilly Green Iran|KG
+1729186|Veg. Chilly Red Long Holland|KG
+1729187|Veg. Chives Holland|KG
+1729188|Veg. Coriander Fresh Middle East|KG
+1729191|Veg. Garlic Peeled China|KG
+1729194|Veg. Cucumber Large Middle East|KG
+1729198|Veg. Dill Leaves Middle East|KG
+1729201|Veg. Eggplant Baby India|KG
+1729202|Veg. Eggplant Large Middle East/Jordan|KG
+1729207|Veg. Baby Spinach Sanitized|KG
+1729231|Veg. Garlic Peeled & Sanitized|KG
+1729235|Veg. Parsley Chopped|KG
+1729236|Veg. Potato Peeled|KG
+1729239|Veg. Red Onion Peeled|KG
+1729283|Veg. Cherry Tomato - Yellow Local|KG
+1729285|Veg.Tendrills (Affila)/Pea shoots Cress Local|BOX
+1730004|Fruits Frozen Coconut Puree 1Kg|KG
+1740010|Veg Porcini Cubes Frozen|PACKET 1 KG
+1740013|Jalapeno Cheddar Frozen Salud cheese|KG
+1740015|Burger Patty Veg|BOX
+1749033|Veg. Frozen Okra Extra 400gm|PACKET 400 G
+1760010|Veg. Can Black Beans 3.1 Kg|CAN
+1770024|Yogurt Natural Plant Based - Saba 1kg|Tub 1 kg
+1770028|Veg. Romaine Lettuce Sanitised|KG
+1810015|Grain Oats Instant 1kg|PACKET 1 KG
+1830005|Chili Paste|TUBE 8 KG
+1830009|Black Olives NO1|Tube 7 kg
+1830010|Green Olives Extra|Tube 7 kg
+1830011|Green Olives NO1|Tube 7 kg
+1830013|Pickle Chili|BOTTLE 3 KG
+1830014|Green Olives Kalamata|Tube 7 kg
+1830016|Pickle Wild Cucumber|KG
+1830017|Pickle Turnip|Jar 6 kg
+1830018|Makdous Eggplant|Tube 7 kg
+1830019|Pickle Mix|Jar 6 kg
+1830021|Green Olives Pitted Or Seedless|KG
+1830025|Chilli Pickles|Tube 6 kg
+1830042|Olives Kalmata|KG
+1830067|Olives Pitted Taggiasca Bottle-180gm|BOTTLE
+1830072|Miso Paste 1kg|KG
+1830093|Sauce Horseradish 2.25 Kg|BOTTLE 2.25 LITER
+1830120|Pickle Baby Cucumber Cornichon|BOTTLE
+1830129|Red Chilli Paste|TUBE 1 KG
+1830132|Sauce Curry Paste Green Thai 500 gm|PACKET 500 G
+1830143|Green Olives Seedless|KG
+1830144|Shatta Chilli Paste Drum 8 kg|DRUM 8 KG
+1830150|Sauce Peri Peri Hot 250 ML|BOTTLE
+1830167|Vegan Impossible Burger Bulk 4x5LB|BOX
+1830170|Sauce Momoya Kimchi No Moto|TUBE 1.2 KG
+1830182|Sauce Hollandaise -1 Ltr|BOTTLE 1000 ML
+1839007|Sauce Curry Paste Red Thai 400 gm|BOTTLE 400 G
+1839008|Sauce Hollandaise 1 Ltr|BOTTLE 1 LITER
+1839023|Sauce Curry Paste Yellow Thai 400 gm|BOTTLE 400 G
+1839033|Pickled Ginger 1Kg|PACKET 1 KG
+1839045|Sauce HP 255ml|BOTTLE 255 ML
+1840002|Tofu 297gm|PACKET 297 G
+1840011|Chuka Wakame Salad Green Color 2 KG|PACKET
+1849007|Jap. Vinegar Rice 500ml|BOTTLE 500 ML
+1849008|Jap. Tobiko Orange 500gm|PACKET 500 G
+1849013|Jap. Sushi Nori 400 gm|PACKET 400 G
+1860006|Chesh Barak Frozen|PIECE
+1860007|Sambusa Cheese Frozen|PIECE
+1860009|Spring Roll Chicken Frozen|PIECE
+1860010|Sambusa Spinach Frozen|PIECE
+1860012|Sambusa Meat Frozen|PIECE
+1860030|Cooked Vine Leaves Vegetable|PIECE
+1860032|Kani Kamaboko 500gm|PACKET 500 G
+1860035|Punjabi Cocktail Vegetable Samosa Al 20grm|PIECE
+1860036|Dosa Batter|KG
+1860037|Spice Sambar Masala|KG
+1860041|Frozen Vegetable Dumpling ( Gayoza)|PIECE
+1860050|Cabbage Stuffed With Meat|PIECE
+1860051|Vine Leaves Stuffed With Meat Cooked|PIECE
+1860053|Vine Leaves Stuffed W/Vegetable Coocked|PIECE
+1860054|Shanklish Cheese|Tub 5 kg
+1860057|Sujuk Lamb|KG
+1860059|Marrow Stuffed With Meat|PIECE
+1860060|Marrow Stuffed With Olive Oil|PIECE
+1860061|Mahshi Baby Marrow Stuffed with Meat|PIECE
+1860065|Grilled Eggplant Frozen|Tube 10 kg
+1860066|Falafel Frozen|PIECE
+1860069|Mahshi Baby Eggplant Stuffed with Meat|PIECE
+1860070|Stuffed Marrow Meat|PIECE
+1860071|Stuffed Eggplant Veg|PIECE
+1860072|Stuffed Eggplant Meat|PIECE
+1860073|Frozen Falafel|BOX 12 PIECE
+1860085|Shrimp Gyoza 25 Grams x 60 pcs x 4 Pkt|BOX
+1860086|Chicken Momos 30 Grams x 60 Pcs x 4 Pkt|BOX
+1860087|Onion Rings Frozen- 1 Kg|PACKET 1 KG
+1869002|Dim Sum Shrimp Shumai Frozen 18 gm|Box 30 Piece
+1869007|Dim Sum Chicken BBQ Bun Frozen 20 gm|BOX 240 PIECE
+1869016|Dim Sum Vegetable Spring Roll Frozen 18 gm|BOX 100 PIECE
+1869022|Fatayer Cheese|PIECE
+1869023|Kibbeh Meat|PIECE
+1869024|Fatayer Spinach|PIECE
+1869025|Flour Tortillas 12" Pressed 10 pcs Frozen|PACKET 10 PIECE
+1869030|Samosa Vegetable 20 gm x 100 pcs Frozen|PACKET 100 PIECE
+1869037|Cho Mein Dumplings|PIECE
+1870001|Saj Bread|PIECE
+1870005|Bread Markouk|PIECE
+1870021|Bread Bloomer Sour Dough 8x1.1Kg|Box 8 Piece
+1870047|Bread Indian Chapati- Frozen|PACKET
+1870070|Indian Bread Vada|PIECE
+1870090|Bread Frozen Burger Bun Brioche - 50 x 100 Gms|BOX 50 PIECE
+1870091|Bread Frozen Rolls Brioche - 200 x 15 Gms(burger bun mini)|BOX 200 PIECE
+1870093|Bread Frozen Ciabatta White - 50 x 120 Gms|BOX 50 PIECE
+1870094|Bread Frozen Panini Plain Rectangular - 40 x 125g|BOX 40 PIECE
+1870095|Bread Bloomer 2 x 1.3kg(sour dough)|BOX
+1870096|Bread Rustical 3 x 1500 Gms(sourdough)|BOX
+1870107|Bread Burger Bun Brioche - 30 Gms x 200|BOX 200 PIECE
+1870108|Frozen Baguette Dejeunette Kraftcorn 40 x120g|BOX 40 PIECE
+1870109|Frozen Baguette Dejeunette Wholemeal 40 x120g|BOX 40 PIECE
+1870110|Bread Bloomer 1.3kg sour dough|BOX 2 PIECE
+1870138|Bread Soft Bagel Bun Plain|PIECE
+1870139|Bread Soft Bagel Bun Multiseeds|PIECE
+1879014|Bread Arabic White 1x6 pcs|PACKET 6 PIECE
+1879026|Bread Arabic Brown 1x6 pcs|PACKET 6 PIECE
+1880165|Tart Savory Mini Round LRN -127|Box 210 Piece
+1880168|Tart Savory Medium Square LRN-167|BOX 96 PIECE
+1880257|Popcorn seed Microwave|PACKET
+1880276|Flour Tortilla 10" Packet 768 g|Packet 768 g
+1880287|Corn Tortilla 6x10|Packet 60 Piece
+1880288|Corn Tortilla Chips|PACKET 200 G
+1899016|Sweet India Jalebi|KG
+1899022|Sweet India Gulab Jamun|PIECE
+1960008|Juice Fresh Orange 5 liters|GALLON 5 LITER
+1969015|Juice Fresh Watermelon 1.5 Ltr|BOTTLE 1.5 LITER
+1969065|Juice Fresh Lemon 1.5 Ltr|BOTTLE 1.5 LITER
+1969077|Juice Fresh Lemon 500 ml|BOTTLE 500 ML
+1969078|Juice Fresh Lemon 1 Ltr|BOTTLE 1 LITER
+1969083|Juice Fresh Apple Green 1.5 Ltr|BOTTLE 1.5 LITER
+1969098|Juice Fresh Pineapple 1.5 Ltr|BOTTLE 1.5 LITER
+1969101|Juice Fresh Pomegranate 1.5 Ltr|BOTTLE 1.5 LITER
+1969108|Juice Fresh Lime 1.5 Ltr|BOTTLE 1.5 LITER
+1969121|Juice Fresh Lemon Mint 1 Ltr|BOTTLE 1 LITER
+1969122|Juice Fresh Lemon Mint 1.5 Ltr|BOTTLE 1.5 LITER
+1969127|Juice Fresh Orange 1.5 Ltr|BOTTLE 1.5 LITER
+1969137|Juice Fresh Celery 1 Ltr|BOTTLE 1 LITER`.trim().split('\n');
+
+const CAT_PROFILES={
+'Fish':{cost:58,kcal:130,protein:20,fat:5,carbs:0,fiber:0,sugar:0,sodium:65,k:350,ca:20,p:210,mg:26,fe:.4,zn:.5,vc:0},
+'Seafood':{cost:68,kcal:110,protein:19,fat:3.5,carbs:2,fiber:0,sugar:0,sodium:180,k:280,ca:60,p:200,mg:30,fe:1,zn:1.2,vc:0},
+'Poultry':{cost:29,kcal:165,protein:28,fat:4,carbs:0,fiber:0,sugar:0,sodium:75,k:284,ca:20,p:210,mg:26,fe:.8,zn:1.5,vc:0},
+'Butchery':{cost:85,kcal:230,protein:24,fat:15,carbs:0,fiber:0,sugar:0,sodium:60,k:318,ca:18,p:198,mg:21,fe:2.6,zn:4.8,vc:0},
+'Dairy':{cost:38,kcal:260,protein:16,fat:20,carbs:4,fiber:0,sugar:4,sodium:350,k:120,ca:420,p:320,mg:18,fe:.6,zn:1.8,vc:0},
+'Grains/Dry':{cost:12,kcal:340,protein:10,fat:2,carbs:70,fiber:3,sugar:1,sodium:10,k:180,ca:20,p:150,mg:60,fe:2,zn:1.5,vc:0},
+'Pasta/Noodles':{cost:14,kcal:350,protein:12,fat:1.5,carbs:72,fiber:3,sugar:2,sodium:20,k:180,ca:20,p:150,mg:60,fe:2,zn:1.5,vc:0},
+'Spices':{cost:48,kcal:250,protein:8,fat:5,carbs:50,fiber:15,sugar:2,sodium:40,k:1000,ca:300,p:250,mg:200,fe:10,zn:3,vc:5},
+'Fruit':{cost:12,kcal:55,protein:.8,fat:.3,carbs:13,fiber:2.2,sugar:9,sodium:3,k:200,ca:20,p:20,mg:10,fe:.3,zn:.1,vc:30},
+'Vegetable':{cost:9,kcal:30,protein:1.5,fat:.3,carbs:6,fiber:1.8,sugar:3,sodium:8,k:240,ca:30,p:30,mg:15,fe:.6,zn:.25,vc:15},
+'Sauces/Condiments':{cost:26,kcal:160,protein:2,fat:11,carbs:13,fiber:1,sugar:6,sodium:800,k:150,ca:30,p:30,mg:15,fe:.5,zn:.2,vc:2},
+'Bakery':{cost:18,kcal:290,protein:9,fat:6,carbs:52,fiber:2.5,sugar:5,sodium:450,k:130,ca:40,p:100,mg:30,fe:1.5,zn:1,vc:0},
+'Frozen/Appetizer':{cost:32,kcal:210,protein:8,fat:10,carbs:22,fiber:1.5,sugar:2,sodium:420,k:200,ca:40,p:120,mg:20,fe:1.2,zn:.8,vc:3},
+'Beverages':{cost:15,kcal:45,protein:.5,fat:.1,carbs:11,fiber:.5,sugar:10,sodium:5,k:150,ca:10,p:10,mg:8,fe:.1,zn:.1,vc:25},
+'Oil':{cost:38,kcal:884,protein:0,fat:100,carbs:0,fiber:0,sugar:0,sodium:2,k:1,ca:1,p:0,mg:0,fe:.56,zn:0,vc:0},
+'Pantry':{cost:22,kcal:200,protein:4,fat:5,carbs:30,fiber:2,sugar:3,sodium:300,k:200,ca:40,p:90,mg:25,fe:1,zn:.5,vc:2}
+};
+
+function deriveCat(code,name){
+const n=name.toLowerCase();
+if(code.startsWith('111')||code.startsWith('112'))return'Fish';
+if(code.startsWith('113'))return'Seafood';
+if(code.startsWith('116'))return'Seafood';
+if(code.startsWith('12')||code.startsWith('131'))return(code.startsWith('125'))?'Dairy':'Butchery';
+if(code.startsWith('151')||code.startsWith('153')||code.startsWith('154')||code.startsWith('157')||code.startsWith('177'))return'Dairy';
+if(code.startsWith('169'))return'Spices';
+if(code.startsWith('164'))return'Pasta/Noodles';
+if(code.startsWith('163')||code.startsWith('165')||code.startsWith('166')||code.startsWith('181'))return'Grains/Dry';
+if(code.startsWith('171'))return'Fruit';
+if(code.startsWith('172'))return'Vegetable';
+if(code.startsWith('183'))return'Sauces/Condiments';
+if(code.startsWith('187')||code.startsWith('188')||code.startsWith('1680'))return'Bakery';
+if(code.startsWith('186'))return'Frozen/Appetizer';
+if(code.startsWith('196'))return'Beverages';
+return'Pantry';
+}
+function buildReceiving(){
+const seen=new Set(),out=[];
+RECEIVING_RAW.forEach(l=>{
+const p=l.split('|');if(p.length<3)return;
+const[code,name,unit]=p;
+const key=code+'|'+name;if(seen.has(key))return;seen.add(key);
+const cat=deriveCat(code,name),pr=CAT_PROFILES[cat]||CAT_PROFILES.Pantry;
+let cost=pr.cost;const n=name.toLowerCase();
+if(n.includes('wagyu')||n.includes('tenderloin')||n.includes('foie gras'))cost=Math.max(cost,180);
+else if(n.includes('salmon')||n.includes('lobster')||n.includes('burrata')||n.includes('parmesan'))cost=Math.max(cost,65);
+out.push({code,name,category:cat,unit,costPerKgAed:cost,kcal:pr.kcal,protein:pr.protein,fat:pr.fat,carbs:pr.carbs,fiber:pr.fiber,sugar:pr.sugar,sodium:pr.sodium,k:pr.k,ca:pr.ca,p:pr.p,mg:pr.mg,fe:pr.fe,zn:pr.zn,vc:pr.vc});
+});
+return out;
+}
+const RAW_DB=[...BASE_FOOD_COURT_DB,...buildReceiving()];
+
+const SUB_RECIPES_RAW=[
+['Brioche Butter Base','Baking','Bake',500,'Butter, milk, brioche dough','D-01:150,D-02:150,PD-01:200'],
+['Pizza Dough Fermented','Baking','Bake',1000,'Flour dough, oil, salt','PD-01:800,O-01:100,D-02:100'],
+['Béchamel Cream Sauce','Baking','Roux',1000,'Milk, butter, cream','D-02:600,D-01:150,1550001:250'],
+['Cheese Gratin Topping','Baking','Bake',500,'Mozzarella, parmesan','1549000:350,D-04:150'],
+['Focaccia Herb Dough','Baking','Bake',800,'Dough, olive oil, garlic','PD-01:650,O-01:120,V-06:30'],
+['Sweet Tart Pastry','Baking','Bake',600,'Dough, butter, milk','PD-01:350,D-01:150,D-02:100'],
+['Savory Pie Crust','Baking','Bake',700,'Dough, butter, oil','PD-01:500,D-01:150,O-01:50'],
+['Muffin Batter Base','Baking','Bake',900,'Dough, milk, butter','PD-01:500,D-02:250,D-01:150'],
+['Scone Mix Prep','Baking','Bake',800,'Dough, butter, milk','PD-01:500,D-01:180,D-02:120'],
+['Lasagna Sheet Bake','Baking','Bake',600,'Pasta sheets, oil','PAS-06:550,O-01:50'],
+['Charcoal Chicken Rub','Grilling','Grill',200,'Chicken trim, lemon, garlic','P-01:150,F-01:40,V-06:10'],
+['Beef Steak Marinade','Grilling','Grill',250,'Oil, mustard, garlic, lemon','O-01:80,C-02:50,V-06:20,F-01:100'],
+['Lamb Kebab Mix','Grilling','Grill',1000,'Lamb ragout, onion, oil','LAM-01:700,V-02:200,O-01:100'],
+['Halloumi Skewer Prep','Grilling','Grill',400,'Mozzarella, tomato, oil','1549000:300,V-01:80,O-01:20'],
+['Tandoori Spice Marinade','Grilling','Grill',300,'Oil, mustard, lemon, garlic','O-01:100,C-02:80,F-01:80,V-06:40'],
+['Satay Skewer Base','Grilling','Grill',500,'Chicken, oil, spices','P-01:350,O-01:100,V-06:50'],
+['Shish Tawouk Marinade','Grilling','Grill',600,'Chicken, lemon, oil','P-01:450,F-01:80,O-01:70'],
+['Grilled Veg Marinade','Grilling','Grill',400,'Tomato, onion, oil','V-01:200,V-02:100,O-01:100'],
+['Fish Chermoula Rub','Grilling','Grill',300,'White fish, lemon, oil','S-02:150,F-01:80,O-01:70'],
+['Shawarma Spice Mix','Grilling','Grill',250,'Chicken, oil, garlic','P-01:120,O-01:80,V-06:50'],
+['Steamed Herb Infusion','Steaming','Steam',300,'Tomato, lemon, garlic','V-01:180,F-01:80,V-06:40'],
+['Steamed Rice Base','Steaming','Steam',1000,'Jasmine rice, oil','1660022:950,O-01:50'],
+['Steamed Vegetable Medley','Steaming','Steam',600,'Tomato, cucumber, onion','V-01:250,V-03:200,V-02:150'],
+['Steamed Fish Broth','Steaming','Steam',800,'White fish, lemon, milk','S-02:300,F-01:100,D-02:400'],
+['Steamed Couscous Base','Steaming','Steam',600,'Rice/grains, oil','1660022:550,O-01:50'],
+['Steamed Dumpling Filling','Steaming','Steam',500,'Chicken, garlic, oil','P-01:350,V-06:50,O-01:100'],
+['Steamed Bao Bun Dough','Steaming','Steam',700,'Dough, milk, butter','PD-01:500,D-02:150,D-01:50'],
+['Steamed Quinoa Grain','Steaming','Steam',500,'Jasmine rice, oil','1660022:450,O-01:50'],
+['Steamed Broccoli Florets','Steaming','Steam',500,'Spinach, tomato, oil','V-05:300,V-01:150,O-01:50'],
+['Steamed Corn Puree','Steaming','Steam',600,'Milk, butter, sweet potato','D-02:300,D-01:100,1720011:200'],
+['Oven Roasted Mirepoix','Roasting','Roast',400,'Tomato, onion, oil','V-01:220,V-02:160,O-01:20'],
+['Roasted Garlic Butter','Roasting','Roast',200,'Butter, garlic','D-01:170,V-06:30'],
+['Roasted Tomato Pomodoro','Roasting','Roast',1000,'Tomato, oil, garlic','V-01:800,O-01:120,V-06:80'],
+['Roasted Mushroom Duxelles','Roasting','Roast',500,'Mushroom, butter, truffle','1729043:400,D-01:70,1670012:30'],
+['Roasted Root Vegetables','Roasting','Roast',800,'Sweet potato, onion, oil','1720011:400,V-02:250,O-01:150'],
+['Roasted Pepper Base','Roasting','Roast',500,'Tomato, oil, garlic','V-01:350,O-01:100,V-06:50'],
+['Roasted Chicken Stock','Roasting','Roast',800,'Chicken, onion, tomato','P-01:300,V-02:200,V-01:200,O-01:100'],
+['Roasted Garlic Bulbs','Roasting','Roast',300,'Garlic, oil, butter','V-06:200,O-01:50,D-01:50'],
+['Roasted Eggplant Pulp','Roasting','Roast',600,'Eggplant, oil, garlic','1729202:450,O-01:100,V-06:50'],
+['Roasted Nut Spice Mix','Roasting','Roast',250,'Spices/grains, butter','1660022:150,D-01:50,O-01:50'],
+['Crispy Onion Glaze','Frying','Fry',250,'Onion, butter','V-02:200,D-01:50'],
+['Golden Potato Fries','Frying','Fry',1000,'Potato, oil','1729013:900,O-01:100'],
+['Crispy Chicken Strips','Frying','Fry',600,'Chicken, dough, oil','P-01:400,PD-01:150,O-01:50'],
+['Fried Falafel Mix','Frying','Fry',500,'Beans, garlic, oil','1760010:350,V-06:50,O-01:100'],
+['Tempura Batter','Frying','Fry',400,'Dough, milk, oil','PD-01:200,D-02:100,O-01:100'],
+['Beer/Fizzy Batter','Frying','Fry',400,'Dough, oil, milk','PD-01:250,D-02:100,O-01:50'],
+['Fried Calamari Prep','Frying','Fry',500,'White fish, dough, oil','S-02:300,PD-01:100,O-01:100'],
+['Samosa Filling','Frying','Fry',500,'Potato, onion, oil','1729013:300,V-02:100,O-01:100'],
+['Spring Roll Mix','Frying','Fry',500,'Chicken, tomato, oil','P-01:250,V-01:150,O-01:100'],
+['Fried Shallot Garnish','Frying','Fry',200,'Onion, oil','V-02:120,O-01:80'],
+['Poached Citrus Supreme','Poaching','Poach',220,'Orange, lemon','F-02:180,F-01:40'],
+['Poached Egg Prep','Poaching','Poach',300,'Whole eggs','1250007:300'],
+['Poached Salmon Fillet','Poaching','Poach',400,'Salmon, lemon','S-01:350,F-01:50'],
+['Poached Pear in Spice','Poaching','Poach',400,'Fruit, onion, lemon','F-02:300,V-02:50,F-01:50'],
+['Poached Chicken Breast','Poaching','Poach',500,'Chicken, lemon, garlic','P-01:420,F-01:50,V-06:30'],
+['Poached Fish Stock','Poaching','Poach',700,'White fish, lemon, milk','S-02:250,F-01:50,D-02:400'],
+['Poached Fruit Compote','Poaching','Poach',500,'Orange, lemon, butter','F-02:350,F-01:100,D-01:50'],
+['Poached Lobster Butter','Poaching','Poach',400,'Lobster, butter, lemon','1130003:250,D-01:100,F-01:50'],
+['Poached Dumpling Broth','Poaching','Poach',600,'Chicken, milk, oil','P-01:250,D-02:300,O-01:50'],
+['Poached Quince Syrup','Poaching','Poach',500,'Orange, lemon, butter','F-02:300,F-01:100,D-01:100'],
+['Slow Braised Jus','Braising','Braise',350,'Beef, onion, oil','B-01:200,V-02:100,O-01:50'],
+['Slow Lamb Ragout','Braising','Braise',1000,'Lamb, tomato, oil','LAM-01:700,V-01:200,O-01:100'],
+['Braised Beef Cheek Base','Braising','Braise',800,'Beef, tomato, onion','B-01:500,V-01:200,V-02:100'],
+['Braised Chickpea Stew','Braising','Braise',800,'Beans, tomato, oil','1760010:500,V-01:200,O-01:100'],
+['Braised Short Rib Base','Braising','Braise',900,'Beef, tomato, oil','B-01:600,V-01:200,O-01:100'],
+['Braised Cabbage Prep','Braising','Braise',600,'Cucumber/veg, tomato, oil','V-03:300,V-01:200,O-01:100'],
+['Ossobuco Braise Base','Braising','Braise',900,'Lamb, tomato, oil','LAM-01:600,V-01:200,O-01:100'],
+['Braised Lamb Shank','Braising','Braise',800,'Lamb, onion, oil','LAM-01:550,V-02:150,O-01:100'],
+['Braised Lentils','Braising','Braise',700,'Beans, tomato, garlic','1760010:450,V-01:150,V-06:100'],
+['Braised Artichoke Hearts','Braising','Braise',500,'Veg, oil, lemon','V-05:300,O-01:120,F-01:80'],
+['Sautéed Garlic Tomato','Sautéing','Sauté',300,'Tomato, butter, garlic','V-01:220,D-01:50,V-06:30'],
+['Sautéed Mushroom Base','Sautéing','Sauté',500,'Mushroom, oil, garlic','1729043:400,O-01:70,V-06:30'],
+['Truffle Mushroom Cream','Sautéing','Sauté',1000,'Mushroom, cream, truffle','1729043:500,1550001:400,1670012:80,D-04:20'],
+['Sautéed Spinach Garlic','Sautéing','Sauté',400,'Spinach, oil, garlic','V-05:300,O-01:60,V-06:40'],
+['Caramelized Onions','Sautéing','Sauté',400,'Onion, butter, oil','V-02:300,D-01:50,O-01:50'],
+['Sautéed Garlic Prawns','Sautéing','Sauté',400,'White fish, garlic, oil','S-02:280,V-06:20,O-01:100'],
+['Sautéed Peppers','Sautéing','Sauté',500,'Tomato, onion, oil','V-01:250,V-02:150,O-01:100'],
+['Sautéed Zucchini','Sautéing','Sauté',500,'Cucumber, tomato, oil','V-03:300,V-01:100,O-01:100'],
+['Sautéed Chicken Strips','Sautéing','Sauté',500,'Chicken, oil, garlic','P-01:400,O-01:70,V-06:30'],
+['Sautéed Beef Strips','Sautéing','Sauté',500,'Beef, oil, garlic','B-01:400,O-01:70,V-06:30'],
+['Simmered Milk Base','Simmering','Simmer',400,'Milk, butter','D-02:360,D-01:40'],
+['Tomato Pomodoro Base','Simmering','Simmer',1000,'Tomato, oil, mustard, garlic','V-01:750,O-01:80,V-06:40,C-02:130'],
+['Creamy Alfredo Sauce','Simmering','Simmer',1000,'Cream, milk, butter, parmesan','1550001:500,D-02:300,D-01:100,D-04:100'],
+['Red Wine Reduction Jus','Simmering','Simmer',500,'Tomato, oil, sauce','V-01:350,O-01:50,C-03:100'],
+['Arrabbiata Sauce Base','Simmering','Simmer',900,'Tomato, oil, garlic','V-01:700,O-01:120,V-06:80'],
+['Bolognese Sauce Base','Simmering','Simmer',1000,'Beef, tomato, oil','B-01:400,V-01:400,O-01:100,D-01:100'],
+['Curry Gravy Base','Simmering','Simmer',900,'Tomato, onion, cream','V-01:300,V-02:200,1550001:300,D-02:100'],
+['Hollandaise Emulsion','Simmering','Simmer',400,'Butter, milk, eggs','D-01:180,D-02:100,1250007:120'],
+['Custard Base','Simmering','Simmer',600,'Milk, butter, eggs','D-02:350,D-01:100,1250007:150'],
+['Simple Syrup','Simmering','Simmer',500,'Orange, lemon, butter','F-02:250,F-01:150,D-01:100'],
+['Blanched Greens Prep','Blanching','Blanch',250,'Tomato, lemon','V-01:150,F-01:100'],
+['Blanched Broccoli Carrot','Blanching','Blanch',500,'Spinach, tomato','V-05:250,V-01:250'],
+['Blanched Penne Pasta','Blanching','Blanch',1000,'Penne pasta','PAS-01:1000'],
+['Blanched Tagliatelle','Blanching','Blanch',1000,'Tagliatelle pasta','PAS-03:1000'],
+['Blanched Spinach Leaf','Blanching','Blanch',400,'Spinach, lemon','V-05:350,F-01:50'],
+['Blanched Green Beans','Blanching','Blanch',400,'Cucumber/veg, tomato','V-03:250,V-01:150'],
+['Blanched Asparagus','Blanching','Blanch',350,'Spinach, oil','V-05:250,O-01:100'],
+['Blanched Potato Cubes','Blanching','Blanch',700,'Potato, tomato','1729013:600,V-01:100'],
+['Blanched Rice Noodles','Blanching','Blanch',600,'Rice noodles, oil','1640011:550,O-01:50'],
+['Blanched Bok Choy','Blanching','Blanch',400,'Spinach, tomato','V-05:300,V-01:100'],
+['Cold Smoked Butter','Smoking','Smoke',200,'Butter','D-01:200'],
+['Smoked Salmon Prep','Smoking','Smoke',500,'Smoked salmon','1119004:450,F-01:50'],
+['Smoked Paprika Oil','Smoking','Smoke',250,'Oil, garlic','O-01:220,V-06:30'],
+['Smoked Chicken Breast','Smoking','Smoke',600,'Chicken, oil, garlic','P-01:500,O-01:70,V-06:30'],
+['Smoked Brisket Rub','Smoking','Smoke',600,'Beef, oil, garlic','B-01:500,O-01:70,V-06:30'],
+['Smoked Duck Breast','Smoking','Smoke',500,'Turkey/chicken, oil, garlic','P-01:400,O-01:70,V-06:30'],
+['Smoked Cheese Crumble','Smoking','Smoke',400,'Mozzarella, parmesan','1549000:250,D-04:150'],
+['Smoked Tomato Sauce','Smoking','Smoke',600,'Tomato, oil, garlic','V-01:450,O-01:100,V-06:50'],
+['Smoked Eggplant Dip','Smoking','Smoke',500,'Eggplant, oil, garlic','1729202:350,O-01:100,V-06:50'],
+['Smoked Almond Crunch','Smoking','Smoke',300,'Grains, butter, oil','1660022:200,D-01:50,O-01:50'],
+['Sous Vide Tenderloin','Sous Vide','Sous Vide',300,'Beef, butter','B-01:280,D-01:20'],
+['Sous Vide Chicken Breast','Sous Vide','Sous Vide',500,'Chicken, butter, garlic','P-01:450,D-01:40,V-06:10'],
+['Sous Vide Lamb Rack','Sous Vide','Sous Vide',500,'Lamb, butter, oil','LAM-01:430,D-01:40,O-01:30'],
+['Sous Vide Salmon','Sous Vide','Sous Vide',400,'Salmon, butter, lemon','S-01:350,D-01:30,F-01:20'],
+['Sous Vide Egg Yolk','Sous Vide','Sous Vide',300,'Whole eggs, butter','1250007:250,D-01:50'],
+['Sous Vide Duck Confit','Sous Vide','Sous Vide',600,'Chicken, butter, oil','P-01:500,D-01:50,O-01:50'],
+['Sous Vide Octopus','Sous Vide','Sous Vide',500,'White fish, oil, lemon','S-02:400,O-01:70,F-01:30'],
+['Sous Vide Short Rib','Sous Vide','Sous Vide',700,'Beef, butter, oil','B-01:550,D-01:80,O-01:70'],
+['Sous Vide Potato Fondant','Sous Vide','Sous Vide',600,'Potato, butter, oil','1729013:450,D-01:100,O-01:50'],
+['Sous Vide Glazed Carrot','Sous Vide','Sous Vide',500,'Tomato, butter, oil','V-01:350,D-01:100,O-01:50']
+];
+
+function calcItemsFromStr(str){return str.split(',').map(s=>{const[c,g]=s.split(':');return{code:c,grams:+g,yieldPct:100}})}
+const SUB_RECIPES=SUB_RECIPES_RAW.map((r,i)=>{const[name,category,method,yieldGrams,desc,itemStr]=r;return{code:`SR-${String(i+1).padStart(3,'0')}`,name,category,method,yieldGrams,desc,items:calcItemsFromStr(itemStr)}});
+
+function calcComposition(items){
+let cost=0,totalG=0;
+const nut={kcal:0,protein:0,fat:0,carbs:0,fiber:0,sugar:0,sodium:0,k:0,ca:0,p:0,mg:0,fe:0,zn:0,vc:0};
+items.forEach(it=>{
+const item=RAW_DB.find(x=>x.code===it.code)||FOOD_COURT_DB.find(x=>x.code===it.code);if(!item)return;
+const g=+it.grams||0;const yp=it.yieldPct!==undefined?Math.max(1,Math.min(100,+it.yieldPct||100)):100;
+const rawG=g/(yp/100);cost+=(rawG/1000)*item.costPerKgAed;totalG+=g;
+const f=g/100;
+nut.kcal+=(+item.kcal||0)*f;nut.protein+=(+item.protein||0)*f;nut.fat+=(+item.fat||0)*f;nut.carbs+=(+item.carbs||0)*f;
+nut.fiber+=(+item.fiber||0)*f;nut.sugar+=(+item.sugar||0)*f;nut.sodium+=(+item.sodium||0)*f;
+nut.k+=(+item.k||0)*f;nut.ca+=(+item.ca||0)*f;nut.p+=(+item.p||0)*f;nut.mg+=(+item.mg||0)*f;
+nut.fe+=(+item.fe||0)*f;nut.zn+=(+item.zn||0)*f;nut.vc+=(+item.vc||0)*f;
+});
+const f100=totalG>0?100/totalG:0;
+const per100={};Object.keys(nut).forEach(k=>per100[k]=nut[k]*f100);
+const costPerKg=totalG>0?(cost/(totalG/1000)):0;
+return{costPerKg,per100,totalCost:cost,totalG};
+}
+
+const SUB_DB_ITEMS=SUB_RECIPES.map(sr=>{
+const c=calcComposition(sr.items);sr.costPerKgAed=c.costPerKg;sr.per100=c.per100;
+return{code:sr.code,name:`${sr.name} (Sub-Recipe)`,category:'Sub-Recipes',unit:'KG',costPerKgAed:c.costPerKg,kcal:c.per100.kcal,protein:c.per100.protein,fat:c.per100.fat,carbs:c.per100.carbs,fiber:c.per100.fiber,sugar:c.per100.sugar,sodium:c.per100.sodium,k:c.per100.k,ca:c.per100.ca,p:c.per100.p,mg:c.per100.mg,fe:c.per100.fe,zn:c.per100.zn,vc:c.per100.vc};
+});
+const FOOD_COURT_DB=[...RAW_DB,...SUB_DB_ITEMS];
+
+function D(name,category,pax,itemsStr,method,desc,janaCode,sheet){
+return{name,category,pax,method:method||'Standard',desc:desc||'',janaCode:janaCode||'',sheet:sheet||null,
+items:itemsStr.split(',').map(s=>{const[c,g]=s.split(':');return{code:c,grams:+g,yieldPct:100}})};
+}
+
+const CORE_SIGNATURE=[
+D('Penne Pasta Creamy Chicken','IRD Pasta',1,'PAS-01:150,P-01:160,1550001:120,V-05:80,D-04:42,D-01:30,O-01:15,V-06:10','Boil / Sauté / Toss','Penne in creamy sauce | sautéed chicken | spinach | parmesan','1022-62',{cost:15.97,sp29:55.10,spIncl:63.36,menu:65.00,minus15:56.52,gpAed:40.55,gpPct:72,fcPct:28}),
+D('Lasagna Bolognaise','IRD Pasta',1,'PAS-06:120,B-01:120,V-01:100,D-02:100,D-01:20,1549000:40,D-04:5','Layer / Bake','Rich pomodoro sauce | béchamel | Angus beef | mozzarella | herbs','1022-63',{cost:17.36,sp29:59.89,spIncl:68.88,menu:69.00,minus15:60.00,gpAed:42.64,gpPct:71,fcPct:29}),
+D('Spaghetti Pomodoro','IRD Pasta',1,'PAS-02:150,V-01:220,O-01:31,D-04:45,C-02:80','Boil / Toss','Spaghetti pasta | tomato sauce | basil | parmesan','1022-64',{cost:14.70,sp29:50.72,spIncl:58.32,menu:59.00,minus15:51.30,gpAed:36.60,gpPct:71,fcPct:29}),
+D('Tagliatelle al Ragu','IRD Pasta',1,'PAS-03:150,LAM-01:160,V-01:120,D-04:35,D-01:30','Slow Braise / Toss','Tagliatelle pasta | slow cooked lamb ragout | herbs | parmesan','1022-65',{cost:19.33,sp29:66.69,spIncl:76.69,menu:79.00,minus15:68.70,gpAed:49.37,gpPct:72,fcPct:28}),
+D('Gnocchi Mushroom','IRD Pasta',1,'PAS-04:180,1729043:150,1550001:120,1670012:38,D-04:25,D-01:15','Sauté / Simmer','Gnocchi pasta | sautéed mushroom | cream | truffle sauce | parmesan','1022-68',{cost:17.09,sp29:58.96,spIncl:67.80,menu:69.00,minus15:60.00,gpAed:42.91,gpPct:72,fcPct:28}),
+D('Fusilli Creamy Tomato Sauce & Bacon','IRD Pasta',1,'PAS-05:150,1240010:100,V-01:120,1550001:80,D-04:30,O-01:30','Boil / Sauté','Fusilli pasta | rich tomato sauce | cream | turkey bacon | parmesan','1022-67',{cost:15.24,sp29:52.58,spIncl:60.46,menu:62.00,minus15:53.91,gpAed:38.67,gpPct:72,fcPct:28}),
+D('Chicken Noodle Soup','Kids Menu',1,'P-01:60,PAS-05:35,V-05:60,1650050:30','Simmer','Chicken broth with vegetables and vermicelli (G)','1100-9',{cost:3.85,sp29:13.28,spIncl:15.27,menu:35.00,minus15:30.43,gpAed:26.58,gpPct:87,fcPct:13}),
+D('Fish Fingers & Chips','Kids Menu',1,'1860070:140,1729013:160,V-05:80,C-01:35','Deep Fry','Battered fish fillets with French fries, mushy peas and tartar sauce (G,D)','1100-10',{cost:11.36,sp29:39.19,spIncl:45.07,menu:45.00,minus15:39.13,gpAed:27.77,gpPct:71,fcPct:29}),
+D('Chicken Hot Dog','Kids Menu',1,'HOT-01:100,BUN-01:90,1729013:150','Grill / Fry','Two mini hot dogs, French fries, vegetable sticks (G,D)','1002-47',{cost:7.07,sp29:24.39,spIncl:28.05,menu:35.00,minus15:30.43,gpAed:23.36,gpPct:77,fcPct:23}),
+D('Mini Cheeseburger','Kids Menu',1,'B-01:60,BUN-01:80,1549000:30,1729013:70','Grill / Assemble','French fries, vegetable sticks (G,D)','1100-7',{cost:6.77,sp29:23.36,spIncl:26.86,menu:45.00,minus15:39.13,gpAed:32.36,gpPct:83,fcPct:17}),
+D('Grill Chicken Tenders','Kids Menu',1,'P-01:180,1729013:180,D-01:30','Grill / Mash','Mashed potatoes, vegetable sticks (D)','1022-31',{cost:10.62,sp29:36.64,spIncl:42.13,menu:45.00,minus15:39.13,gpAed:28.51,gpPct:73,fcPct:27}),
+D('Penne Pasta Tomato','Kids Menu',1,'PAS-01:120,V-01:150,D-04:25,O-01:25','Boil / Toss','Choice of tomato sauce (G,D,V)','1002-48',{cost:7.51,sp29:25.90,spIncl:29.79,menu:40.00,minus15:34.78,gpAed:27.27,gpPct:78,fcPct:22}),
+D('Penne Pasta Bolo','Kids Menu',1,'PAS-01:120,B-01:80,V-01:70,D-04:8','Boil / Toss','Bolognese sauce (G,D)','1002-49',{cost:10.87,sp29:37.50,spIncl:43.13,menu:45.00,minus15:39.13,gpAed:28.26,gpPct:72,fcPct:28}),
+D('Gelato / Scoop Ice Cream','Kids Menu',1,'1011-211:150','Scoop / Serve','Vanilla / chocolate / strawberry scoop (V,D)','1011-211',{cost:3.96,sp29:13.66,spIncl:15.71,menu:15.00,minus15:13.04,gpAed:9.08,gpPct:70,fcPct:30}),
+D('Eggs Benedict (Smoked Salmon)','IRD Breakfast',1,'1250007:120,1119004:65,D-01:35','Pan / Poach','Poached eggs, smoked salmon, butter, toast','1001-01',null),
+D('American Breakfast','IRD Breakfast',1,'B-01:70,1250007:140,V-01:40,D-01:10','Pan / Grill','Beef bacon, eggs, tomato, toast','1001-02',null),
+D('Local Arabic Breakfast','IRD Breakfast',1,'D-03:50,V-01:145,V-03:45,V-04:20','Assemble','Feta, tomato, cucumber, olives','1001-03',null),
+D('Continental Breakfast','IRD Breakfast',1,'F-02:100,D-01:20,D-02:150','Bakery / Cold','Orange, butter, milk','1001-04',null),
+D('3 Egg Omelette','IRD Breakfast',1,'1250007:150,D-03:20,V-01:20','Pan / Fold','3 egg omelette','1001-05',null),
+D('200g Angus Beef Tenderloin','IRD Mains & Burgers',1,'B-01:200,D-01:20,V-01:60','Grill / Pan','Grilled tenderloin','1002-01',null),
+D('Grilled Salmon Steak (200g)','IRD Mains & Burgers',1,'S-01:200,D-01:15,F-01:20','Grill','Salmon steak','1002-02',null),
+D('Battered Fish and Chips','IRD Mains & Burgers',1,'S-02:200,D-01:15,F-01:20,1729013:150','Deep Fry','Fish and chips','1002-03',null),
+D('Angus Beef Burger','IRD Mains & Burgers',1,'B-01:180,BUN-01:90,D-03:30,V-01:40','Grill','Angus beef burger','1002-06',null),
+D("Dino's Pizza Margherita (V)","Dino's Italiano",1,'PD-01:180,V-01:90,1549000:110,O-01:12','Bake','Pizza margherita','1005-01',null),
+D("Dino's Wagyu Rib Eye (250g)","Dino's Italiano",1,'B-01:250,D-01:25','Grill','Wagyu rib eye','1005-02',null),
+D('Classic Caesar Salad','Salads & Mezze',1,'V-05:140,D-04:25,BK-01:30,C-01:35,S-03:10','Toss','Classic Caesar','1004-01',null),
+D('Chicken Caesar Salad','Salads & Mezze',1,'V-05:140,P-01:120,D-04:25,C-01:35','Toss','Chicken Caesar','1004-02',null),
+D('Classic Greek Salad','Salads & Mezze',1,'V-03:120,V-01:110,D-03:60,V-04:30,V-02:30,O-01:15','Toss','Greek salad','1004-03',null),
+D('Chai Bistro Club Sandwich','Chai Lounge',1,'P-01:120,V-01:40,V-03:30,PD-01:80','Assemble','Club sandwich','1003-01',null),
+D('Smoked Atlantic Salmon Tartine','Chai Lounge',1,'1119004:90,D-03:40,V-02:20,PD-01:80','Assemble','Smoked salmon tartine','1003-02',null),
+D('Lentil Soup (V)','Soup',1,'V-02:40,F-01:20,O-01:10,1760010:150','Simmer','Lentil soup','1006-01',null),
+D('Chicken Noodle Soup (Main)','Soup',1,'P-01:80,V-02:20,PAS-05:40,1650050:20','Simmer','Chicken noodle soup','1006-02',null),
+D('Chocolate Brownie','Desserts',1,'D-01:30,D-02:40,PD-01:60','Bake','Chocolate brownie','1007-01',null),
+D('Fresh Orange Juice','Beverages',1,'F-02:260','Juice','Fresh orange juice','1008-01',null)
+];
+
+const GEN_SPEC=[
+{cat:'IRD Breakfast',target:75,base:'1250007:120,PD-01:80,V-01:60,D-01:20',method:'Pan / Grill',prefixes:['Farmhouse','Sunrise','Royal','Classic','Spiced','Garden','Chef\'s','Morning','Golden','Country'],items:['Egg White Omelette','Shakshuka Skillet','Avocado Sourdough Toast','Belgian Waffle','Buttermilk Pancake Stack','Smoked Salmon Bagel','Halloumi Breakfast Plate','Labneh Zaatar Bowl','Beef Bacon Hash','Spinach Feta Frittata','Turkish Menemen','Emirati Balaleet','Brioche French Toast','Granola Yogurt Parfait','Mushroom Breakfast Toast','Cheese Manakish','Sujuk Scrambled Eggs','Quinoa Fruit Bowl','Chia Pudding Cup','Breakfast Burrito Wrap','Eggs Florentine','Eggs Royale','Sausage Hashbrown Plate','Potato Rosti with Eggs','Turkey Croissant Sandwich'],codePrefix:'BRK'},
+{cat:'IRD Pasta',target:65,base:'PAS-01:150,V-01:120,1550001:80,D-04:30,O-01:20',method:'Boil / Toss',prefixes:['Classic','Creamy','Rustic','Spicy','Truffle','Garden','Chef\'s','Slow Cooked','Roasted','House'],items:['Penne Arrabbiata','Fettuccine Alfredo','Linguine Pesto Genovese','Rigatoni Vodka','Macaroni Cheese Bake','Truffle Mushroom Risotto','Seafood Saffron Risotto','Chicken Mushroom Risotto','Spinach Ricotta Cannelloni','Prawn Garlic Linguine','Salmon Cream Penne','Beef Ragu Pappardelle','Cherry Tomato Fusilli','Baked Ziti Mozzarella','Tuna Olive Penne','Spaghetti Carbonara','Cacio e Pepe','Amatriciana Bucatini','Puttanesca Spaghetti','Vongole Clam Linguine','Vegetable Primavera Penne','Four Cheese Penne','Pesto Chicken Farfalle','Roasted Pepper Orecchiette'],codePrefix:'PAS'},
+{cat:'IRD Mains & Burgers',target:95,base:'B-01:180,BUN-01:90,V-01:50,1549000:40,O-01:20',method:'Grill / Pan',prefixes:['Signature','Prime','Grilled','Smoky','Spiced','Herb','Classic','House','Deluxe','Royal'],items:['Ribeye Steak 300g','Sirloin Steak 250g','T-Bone Steak 400g','Wagyu Beef Burger','Double Smash Burger','Mushroom Swiss Burger','Crispy Chicken Burger','Zinger Spicy Burger','Grilled Pesto Chicken Burger','Philly Cheesesteak','Reuben Beef Sandwich','Tuna Melt Panini','Shawarma Chicken Plate','Beef Shawarma Wrap','Shish Tawouk Platter','Lamb Chops Grilled','Mixed Kebab Platter','Kofta Kebab Rice','Chicken Tikka Masala','Chicken Makhani','Lamb Rogan Josh','Mutton Biryani','Prawn Curry Malabar','Palak Paneer','Dal Makhani','Vegetable Biryani','Chicken Fried Rice','Beef Stir Fry Noodles','Pad Thai Chicken','Pad Thai Prawns','Nasi Goreng','Pan Seared Sea Bass','Garlic Butter Prawns','BBQ Beef Ribs','Herb Lamb Rack','Stuffed Chicken Breast','Chicken Schnitzel','Veal Milanese','Beef Fajitas Skillet','Chicken Fajitas Skillet'],codePrefix:'MAN'},
+{cat:'Chai Lounge',target:65,base:'P-01:100,V-01:50,PD-01:80,D-03:40,O-01:15',method:'Assemble / Toast',prefixes:['Chai','Lounge','Artisan','Smoked','Grilled','Garden','Classic','Chef\'s','Toasted','Fresh'],items:['Truffle Egg Brioche','Roast Beef Baguette','Caprese Focaccia','Grilled Halloumi Wrap','Falafel Tahina Wrap','Chicken Caesar Wrap','Spicy Tuna Ciabatta','Turkey Croissant','Chicken Avocado Bowl','Quinoa Kale Power Bowl','Mediterranean Mezze Bowl','Warm Goat Cheese Tart','Quiche Lorraine','Spinach Feta Quiche','Samosa Trio','Chicken Spring Rolls','Edamame Sea Salt','Truffle Parmesan Fries','Sweet Potato Fries','Loaded Beef Nachos','Jalapeno Quesadilla','Mini Bruschetta Platter','Olive Tapenade Toast','Artisan Cheese Board','Charcuterie Board','Afternoon Scones','Macaron Box','Petits Fours','Smoked Salmon Blinis','Cucumber Tea Sandwich','Egg Mayo Sandwich'],codePrefix:'CHL'},
+{cat:"Dino's Italiano",target:75,base:'PD-01:180,V-01:90,1549000:90,O-01:15',method:'Bake / Grill',prefixes:['Dino\'s','Tuscan','Roman','Milano','Napoli','Sicilian','Classic','Wood Fired','Rustic','Chef\'s'],items:['Wild Mushroom Arancini','Wagyu Beef Carpaccio','Grilled Jumbo Prawns','Bruschetta Caprese','Calamari Fritti','Seared Tuna Loin','Seared Scallops','Burrata Salad','Octopus Salad','Pizza Frutti di Mare','Pizza Pepperoni','Truffle Pizza','Spaghetti Carbonara','Spaghetti Frutti di Mare','Veal Ossobuco','Dutch Veal Chop','Chicken Saltimbocca','Chicken Parmigiana','Mediterranean Sea Bream','Grilled Cod Fillet','Pizza Diavola','Pizza Quattro Stagioni','Pizza Quattro Formaggi','Pizza Vegetariana','Pizza Capricciosa','Pizza Prosciutto Rucola','Focaccia Rosmarino','Focaccia Garlic Cheese','Antipasto Misto','Vitello Tonnato','Beef Bresaola Arugula','Melanzane Parmigiana','Baked Camembert','Mussels Marinara','Lobster Ravioli','Black Ink Risotto','Veal Escalope Limone','Bistecca Fiorentina','Pollo Cacciatora','Branzino al Forno','Saltimbocca Romana','Panzanella Salad','Affogato Caffe','Cannoli Siciliani'],codePrefix:'ITA'},
+{cat:'Club Rotana Buffet',target:85,base:'P-01:150,V-01:100,V-02:60,O-01:25,1660022:150',method:'Buffet / Braise',prefixes:['Buffet','Rotana','Arabic','Oriental','Chef\'s','Slow Cooked','Spiced','House','Grand','Classic'],items:['Moroccan Vegetable Tagine','Tunisian Lamb Couscous','Chinese Beef Stir Fry','Kashmiri Lamb Rogan Josh','Chicken Hareesa','Kerala Fish Moilee','Egyptian Beef Fattah','Chicken Florentine','Hungarian Beef Goulash','Vegetable Jalfrezi','Mutton Muchboos','Fusilli Pesto','Chicken Kadai','Tunisian Harissa Wings','Baked Hammour Harra','Beef Stroganoff','Chicken Cordon Bleu','Teriyaki Chicken','Thai Shrimp Fried Rice','Chicken Shish Tawouk','Club Sushi Selection','Arabic Rice Nuts','Vermicelli Pilaf','Saffron Basmati Rice','Roasted Baby Potatoes','Garlic Mashed Potatoes','Lyonnaise Potatoes','Grilled Seasonal Vegetables','Steamed Broccoli Carrots','Sauteed Spinach Garlic','Ratatouille Provencale','Cauliflower Gratin','Beef Bourguignon','Coq au Vin','Shepherd Pie','Cottage Pie','Fish Pie Classic','Chicken Cacciatore','Lamb Stew Apricots','Beef Curry Madras','Thai Green Chicken Curry','Thai Red Veg Curry','Sweet Sour Chicken','Kung Pao Chicken','Szechuan Beef','Mongolian Lamb','Hakka Noodles','Singapore Fried Noodles','Egg Fried Rice','Chicken Dum Biryani','Mutton Korma','Paneer Butter Masala','Aloo Gobi Masala','Bhindi Masala','Chana Masala','Jeera Rice','Naan Paratha Assortment','Grilled Kofta Skewer','Shish Kebab Skewer','Dawood Basha','Kibbeh Bil Laban','Stuffed Vine Leaves','Stuffed Zucchini','Samak Harra','Sayadieh Fish Rice','Maqluba Chicken','Mansaf Lamb','Grilled Halloumi Platter'],codePrefix:'BUF'},
+{cat:'Salads & Mezze',target:60,base:'V-05:120,V-01:100,V-03:80,O-01:20',method:'Toss / Assemble',prefixes:['Fresh','Garden','Classic','Chef\'s','Mediterranean','Crispy','Roasted','Healthy','House','Signature'],items:['Chicken Noodle Salad','Broccoli Beef Quinoa','Thai Beef Salad','Roasted Beetroot Feta','Asian Chicken Salad','Classic Hummus','Classic Fattoush','Classic Tabbouleh','Mutabbal Eggplant Dip','Muhammara','Baba Ghanoush','Nicoise Tuna Salad','Waldorf Apple Salad','Cobb Chicken Salad','Quinoa Avocado Salad','Mango Prawn Salad','Smoked Salmon Rocket Salad','Watermelon Feta Salad','Caprese Mozzarella','Coleslaw Classic','German Potato Salad','Pasta Pesto Salad','Greek Orzo Salad','Lentil Herb Salad','Chickpea Mediterranean','Roasted Pumpkin Salad','Pear Blue Cheese Salad','Labneh Mint Garlic','Hummus Beiruti','Hummus Avocado','Hummus Beetroot','Moutabbal Beetroot','Shanklish Cheese Salad','Tzatziki Cucumber Dip','Guacamole Fresh','Spinach Artichoke Dip','Fried Kibbeh Platter','Cheese Rakakat','Spinach Fatayer','Meat Sambousek','Falafel Platter','Grilled Eggplant Roll'],codePrefix:'SAL'},
+{cat:'Sauces & Dressings',target:45,base:'O-01:60,C-01:40,V-06:10',method:'Blend / Simmer',prefixes:['House','Classic','Creamy','Spicy','Herb','Smoky','Zesty','Chef\'s','Rich','Signature'],items:['Caesar Dressing','Pomegranate Dressing','Lemon Vinaigrette','Pesto Dressing','Balsamic Dressing','Tahina Sauce','Lemon Butter Sauce','Thousand Island','Chimichurri Sauce','Lebanese Garlic Sauce','Tomato Relish','Tomato Salsa','Mushroom Cream Sauce','Ranch Dressing','Blue Cheese Dressing','Honey Mustard Dressing','Italian Herb Dressing','French Vinaigrette','Asian Sesame Ginger','Citrus Orange Dressing','Avocado Lime Dressing','Yogurt Mint Dressing','Garlic Aioli','Truffle Mayonnaise','Sriracha Mayo','Tartar Sauce','Marie Rose Sauce','Peppercorn Steak Sauce','Bearnaise Sauce','Hollandaise Sauce','Demi Glace Beef Sauce','Red Wine Reduction','Arrabbiata Tomato Sauce','Marinara Basil Sauce','Alfredo Cream Sauce','Bechamel White Sauce','Pesto Basil Sauce','Sweet Chili Sauce','BBQ Smoky Sauce','Teriyaki Glaze','Mango Salsa'],codePrefix:'SCE'},
+{cat:'Soup',target:40,base:'V-01:150,V-02:80,V-05:80,O-01:15,D-02:80',method:'Simmer / Blend',prefixes:['Warm','Classic','Creamy','Hearty','Spiced','Rustic','Chef\'s','Garden','Rich','House'],items:['Dino\'s Zuppa di Pesce','Traditional Minestrone','Wild Mushroom Soup','Green Pea Basil Soup','Freekeh Soup','Sweet Corn Chowder','Tunisian Lablabi Soup','French Onion Soup','Roasted Tomato Basil Soup','Cream of Chicken Soup','Cream of Broccoli Soup','Cream of Asparagus Soup','Pumpkin Ginger Soup','Butternut Squash Soup','Seafood Bisque','Lobster Bisque','Clam Chowder','Mulligatawny Soup','Harira Moroccan Soup','Shorbat Adas Classic','Tom Yum Goong','Tom Kha Gai','Hot Sour Chicken Soup','Wonton Noodle Soup','Miso Tofu Soup','Gazpacho Chilled','Potato Leek Soup'],codePrefix:'SPR'},
+{cat:'Kids Menu',target:35,base:'P-01:100,PAS-01:100,V-01:60,D-01:15',method:'Kid Friendly',prefixes:['Kids','Mini','Little','Junior','Fun','Happy','Small','Tasty','Cheerful','Tiny'],items:['Chicken Nuggets & Fries','Cheese Pizza Margherita','Pepperoni Mini Pizza','Mac & Cheese','Mini Hot Dogs','Grilled Cheese Sandwich','Turkey Cheese Wrap','Spaghetti Meatballs','Buttered Noodles','Steamed Fish & Rice','Mini Pancakes Syrup','Waffles & Chocolate','Fruit Salad Cup','Yogurt & Berries','Veggie Sticks Hummus','Chocolate Milkshake','Strawberry Milkshake','Banana Smoothie','Chicken Tenders Plate','Mini Beef Sliders','Fish Fingers Meal','Cheesy Quesadilla','Mini Cheese Burger','Tomato Pasta Bowl','Creamy Chicken Pasta'],codePrefix:'KID'},
+{cat:'Desserts',target:50,base:'PD-01:100,D-02:80,D-01:25,1550001:60',method:'Bake / Chill',prefixes:['Classic','Decadent','Sweet','Artisan','Warm','Chilled','Chef\'s','House','Golden','Royal'],items:['Dino\'s Tiramisu','Fresh Berries Panna Cotta','Butterscotch Budino','Baked Cheese Cake','Umm Ali','New York Cheesecake','Strawberry Cheesecake','Blueberry Cheesecake','Chocolate Lava Cake','Dark Chocolate Mousse','White Chocolate Mousse','Creme Brulee Vanilla','Classic Apple Pie','Warm Date Pudding','Sticky Toffee Pudding','Bread Butter Pudding','Opera Cake','Black Forest Cake','Red Velvet Cake','Carrot Cake Walnut','Lemon Meringue Tart','Fruit Tartlet','Chocolate Eclair','Profiteroles Chocolate','Kunafa Cheese Hot','Baklava Pistachio','Basbousa Almond','Muhallabia Rose Water','Rice Pudding Classic','Mango Mousse Cake','Seasonal Fruit Platter','Gelato Trio','Sorbet Trio'],codePrefix:'DES'},
+{cat:'Beverages',target:55,base:'F-02:180,D-02:80,D-01:15',method:'Juice / Blend',prefixes:['Fresh','Iced','Hot','Signature','Classic','Tropical','Detox','House','Artisan','Chilled'],items:['The Defender Juice','Tomato Smash Juice','Detox Vegetable Juice','Karak Masala Chai','Café Latte Cappuccino','Iced Caramel Macchiato','Caramel Dates Milkshake','Oreo Milkshake','Fresh Carrot Juice','Fresh Watermelon Juice','Fresh Pineapple Juice','Fresh Mango Juice','Fresh Apple Juice','Fresh Lemon Mint Juice','Fresh Pomegranate Juice','Green Detox Smoothie','Berry Blast Smoothie','Mango Passion Smoothie','Espresso Single','Espresso Double','Americano Hot','Iced Americano','Flat White','Cortado','Mocha Hot','Iced Mocha','Matcha Green Tea Latte','Iced Matcha Latte','Turkish Coffee','Arabic Coffee Dates','Moroccan Mint Tea','English Breakfast Tea','Earl Grey Tea','Chamomile Herbal Tea','Virgin Mojito Classic','Strawberry Mojito','Passion Fruit Mojito','Iced Peach Tea','Iced Lemon Tea','Strawberry Milkshake','Vanilla Milkshake','Chocolate Milkshake','Still Water Large','Sparkling Water Large'],codePrefix:'BEV'}
+];
+
+const GENERATED_DISHES=[];
+const existingNames=new Set(CORE_SIGNATURE.map(d=>d.name.toLowerCase()));
+GEN_SPEC.forEach(spec=>{
+let count=0,pIdx=0,iIdx=0;
+while(count<spec.target){
+const p=spec.prefixes[pIdx%spec.prefixes.length];
+const it=spec.items[iIdx%spec.items.length];
+const suffix=Math.floor(iIdx/spec.items.length)>0?` ${Math.floor(iIdx/spec.items.length)+1}`:'';
+const name=`${p} ${it}${suffix}`;
+iIdx++;if(iIdx%spec.items.length===0)pIdx++;
+if(existingNames.has(name.toLowerCase()))continue;
+existingNames.add(name.toLowerCase());
+const baseParts=spec.base.split(',').map(s=>{const[c,g]=s.split(':');return{code:c,grams:+g};});
+const scaled=baseParts.map(bp=>({code:bp.code,grams:Math.round(bp.grams*(0.85+(count%5)*0.08)),yieldPct:100}));
+if(count%4===0){const sr=`SR-${String((count%120)+1).padStart(3,'0')}`;scaled.push({code:sr,grams:40,yieldPct:100});}
+GENERATED_DISHES.push({name,category:spec.cat,pax:1,method:spec.method,desc:`${p} ${it} — freshly prepared ${spec.cat} specialty`,janaCode:`${spec.codePrefix}-${String(count+1).padStart(3,'0')}`,sheet:null,items:scaled});
+count++;
+}
+});
+const SIGNATURE_DISHES=[...CORE_SIGNATURE,...GENERATED_DISHES];
+
+// Assign stable UIDs to dishes/subs
+SIGNATURE_DISHES.forEach((d,i)=>{ if(!d.uid) d.uid='d-'+i; });
+SUB_RECIPES.forEach(sr=>{ if(!sr.uid) sr.uid=sr.code; });
+
+function sGet(k,f){try{const v=localStorage.getItem(k);return v!==null?v:f}catch(e){return f}}
+function sSet(k,v){try{localStorage.setItem(k,v)}catch(e){}fcCloudQueueSave(k,v)}
+function normRow(r){return{code:r.code||'1250007',grams:Math.max(0,+r.grams||0),yieldPct:r.yieldPct!==undefined?Math.max(1,Math.min(100,+r.yieldPct||100)):100}}
+
+const state={
+currency:sGet('fc_currency','AED'),
+pax:1,scale:1,targetFoodCostPct:30,vatPct:+sGet('fc_vat_pct','5')||5,
+manualSellingPriceAed:null,
+activeDishName:'Eggs Benedict (Smoked Salmon)',
+calcCategory:'All',sigCategory:'All',subCategory:'All',subLibrary:'subrecipes',
+engCategory:'All',codesCategory:'All',
+printType:'recipe',
+rows:[
+{code:'1250007',grams:120,yieldPct:100},
+{code:'1119004',grams:65,yieldPct:100},
+{code:'D-01',grams:35,yieldPct:100}
+]
+};
+
+function getItem(code){return FOOD_COURT_DB.find(x=>x.code===code)||FOOD_COURT_DB[0]}
+function fmtMoney(aed){const c=CURRENCY_RATES[state.currency]||CURRENCY_RATES.AED;return`${c.symbol}${((+aed||0)*c.rate).toFixed(2)}`}
+function matchWords(h,q){const w=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return true;const t=String(h||'').toLowerCase();return w.every(x=>t.includes(x))}
+
+let toastTimer=null;
+function showToast(msg){const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),2600)}
+
+function estimateDishCost(items){
+return(items||[]).reduce((s,it)=>{
+const item=getItem(it.code),g=+it.grams||0,yp=it.yieldPct!==undefined?Math.max(1,Math.min(100,+it.yieldPct||100)):100;
+return s+(g/(yp/100)/1000)*item.costPerKgAed;
+},0);
+}
+
+function getAllCatalog(){
+const built=SIGNATURE_DISHES.map((d,i)=>({id:`sig-${i}`,uid:d.uid,name:d.name,category:d.category,pax:d.pax,items:d.items,janaCode:d.janaCode,sheet:d.sheet,desc:d.desc,method:d.method,isSaved:false}));
+const subs=SUB_RECIPES.map((r,i)=>({id:`sub-${i}`,name:r.name,category:'Sub-Recipes',pax:1,items:r.items,desc:r.desc,method:r.method,isSaved:false,subCode:r.code}));
+return[...built,...subs];
+}
+
+function loadDishById(id){
+if(!id)return;const dish=getAllCatalog().find(d=>d.id===id);if(!dish)return;
+state.pax=Math.max(1,dish.pax||1);state.activeDishName=dish.name;state.manualSellingPriceAed=null;state.scale=1;
+if(dish.sheet){state.targetFoodCostPct=29;state.vatPct=15;}else{state.targetFoodCostPct=30;state.vatPct=5;}
+state.rows=(dish.items||[]).map(normRow);
+renderCalc();showToast(`Loaded "${dish.name}"`);
+}
+
+function insertComponentIntoDish(code){
+state.rows.push({code,grams:60,yieldPct:100});
+renderCalc();showToast(`Inserted ${code} into current recipe`);
+}
+
+function computeTotals(){
+const pax=Math.max(1,parseInt(state.pax,10)||1);
+const scale=Math.max(.1,+state.scale||1);
+let totalCostAed=0,totalServedGrams=0,totalRawGrams=0;
+const nut={kcal:0,protein:0,fat:0,carbs:0,fiber:0,sugar:0,sodium:0,k:0,ca:0,p:0,mg:0,fe:0,zn:0,vc:0};
+const enrichedRows=state.rows.map(r=>{
+const item=getItem(r.code);
+const baseGrams=Math.max(0,+r.grams||0);
+const grams=baseGrams*scale;
+const yieldPct=Math.max(1,Math.min(100,+r.yieldPct||100));
+const rawGrams=grams/(yieldPct/100);
+const costAed=(rawGrams/1000)*item.costPerKgAed;
+const f=grams/100;
+totalCostAed+=costAed;totalServedGrams+=grams;totalRawGrams+=rawGrams;
+nut.kcal+=(+item.kcal||0)*f;nut.protein+=(+item.protein||0)*f;nut.fat+=(+item.fat||0)*f;nut.carbs+=(+item.carbs||0)*f;
+nut.fiber+=(+item.fiber||0)*f;nut.sugar+=(+item.sugar||0)*f;nut.sodium+=(+item.sodium||0)*f;
+nut.k+=(+item.k||0)*f;nut.ca+=(+item.ca||0)*f;nut.p+=(+item.p||0)*f;nut.mg+=(+item.mg||0)*f;
+nut.fe+=(+item.fe||0)*f;nut.zn+=(+item.zn||0)*f;nut.vc+=(+item.vc||0)*f;
+return{...r,item,grams,baseGrams,yieldPct,rawGrams,costAed};
+});
+const target=Math.max(5,Math.min(95,+state.targetFoodCostPct||30));
+const autoSell=totalCostAed/(target/100);
+const vat=Math.max(0,Math.min(50,+state.vatPct||0));
+const sellExVat=state.manualSellingPriceAed!==null?state.manualSellingPriceAed:autoSell;
+const sellInclVat=sellExVat*(1+vat/100);
+const actualFc=sellExVat>0?(totalCostAed/sellExVat)*100:0;
+const profit=sellExVat-totalCostAed;
+const norm100=totalServedGrams>0?100/totalServedGrams:0;
+const per100={};Object.keys(nut).forEach(k=>per100[k]=nut[k]*norm100);
+return{pax,scale,totalServedGrams,totalRawGrams,totalCostAed,sellExVat,sellInclVat,vatPct:vat,vatAmount:sellInclVat-sellExVat,actualFcPct:actualFc,profitAed:profit,nutrition:nut,per100,enrichedRows};
+}
+
+function pctDV(val,dv){return dv>0?Math.round((val/dv)*100):0}
+
+function renderNutrition(t){
+const {pax,scale,totalServedGrams,nutrition:n,per100:p,totalCostAed}=t;
+const perPaxNutrition={kcal:n.kcal/pax,protein:n.protein/pax,fat:n.fat/pax,carbs:n.carbs/pax,fiber:n.fiber/pax,sugar:n.sugar/pax,sodium:n.sodium/pax};
+document.getElementById('nutritionFactsPanel').innerHTML=`
+<div class="nf-total-line">TOTAL LINE (${pax} PAX × ${scale.toFixed(2)}x): ${Math.round(totalServedGrams)}g • Total Cost ${fmtMoney(totalCostAed)} (${fmtMoney(totalCostAed/pax)}/PAX) • Total Calories ${Math.round(n.kcal)} kcal • Total Fat ${n.fat.toFixed(1)}g • Carbs ${n.carbs.toFixed(1)}g • Protein ${n.protein.toFixed(1)}g</div>
+<div class="nf-row"><span><b>Calories</b> (Total)</span><span><b>${Math.round(n.kcal)} kcal</b> (${pctDV(n.kcal,DV.kcal)}% DV)</span></div>
+<div class="nf-row"><span><b>Total Fat</b></span><span><b>${n.fat.toFixed(1)} g</b> (${pctDV(n.fat,DV.fat)}% DV)</span></div>
+<div class="nf-row"><span>Carbohydrates</span><span><b>${n.carbs.toFixed(1)} g</b> (${pctDV(n.carbs,DV.carbs)}% DV)</span></div>
+<div class="nf-row"><span>Dietary Fiber</span><span><b>${n.fiber.toFixed(1)} g</b> (${pctDV(n.fiber,DV.fiber)}% DV)</span></div>
+<div class="nf-row"><span>Total Sugars</span><span><b>${n.sugar.toFixed(1)} g</b></span></div>
+<div class="nf-row"><span><b>Protein</b></span><span><b>${n.protein.toFixed(1)} g</b> (${pctDV(n.protein,DV.protein)}% DV)</span></div>
+<div class="nf-row"><span>Sodium</span><span><b>${Math.round(n.sodium)} mg</b> (${pctDV(n.sodium,DV.sodium)}% DV)</span></div>
+<div style="margin-top:12px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;font-size:12px">
+<div style="font-weight:800;margin-bottom:6px">Per PAX (1 of ${pax})</div>
+<div class="flex justify-between"><span>Calories</span><b>${Math.round(perPaxNutrition.kcal)} kcal</b></div>
+<div class="flex justify-between"><span>Total Fat</span><b>${perPaxNutrition.fat.toFixed(1)} g</b></div>
+<div class="flex justify-between"><span>Carbs</span><b>${perPaxNutrition.carbs.toFixed(1)} g</b></div>
+<div class="flex justify-between"><span>Protein</span><b>${perPaxNutrition.protein.toFixed(1)} g</b></div>
+<div class="flex justify-between"><span>Sodium</span><b>${Math.round(perPaxNutrition.sodium)} mg</b></div>
+</div>
+<div style="margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;font-size:12px">
+<div style="font-weight:800;margin-bottom:6px">Per 100g (Normalized)</div>
+<div class="flex justify-between"><span>Energy</span><b>${Math.round(p.kcal)} kcal</b></div>
+<div class="flex justify-between"><span>Protein</span><b>${p.protein.toFixed(1)} g</b></div>
+<div class="flex justify-between"><span>Total Fat</span><b>${p.fat.toFixed(1)} g</b></div>
+<div class="flex justify-between"><span>Carbs</span><b>${p.carbs.toFixed(1)} g</b></div>
+<div class="flex justify-between"><span>Sodium</span><b>${Math.round(p.sodium)} mg</b></div>
+</div>`;
+const cards=[
+{label:'Carbohydrates',val:n.carbs,unit:'g',dec:1,dv:DV.carbs,color:'#0d9488'},
+{label:'Total Fat',val:n.fat,unit:'g',dec:1,dv:DV.fat,color:'#d97706'},
+{label:'Dietary Fiber',val:n.fiber,unit:'g',dec:1,dv:DV.fiber,color:'#0d9488'},
+{label:'Total Sugars',val:n.sugar,unit:'g',dec:1,dv:DV.sugar,color:'#e11d48'},
+{label:'Sodium',val:n.sodium,unit:'mg',dec:0,dv:DV.sodium,color:'#b45309'},
+{label:'Potassium',val:n.k,unit:'mg',dec:0,dv:DV.k,color:'#0284c7'},
+{label:'Calcium',val:n.ca,unit:'mg',dec:0,dv:DV.ca,color:'#059669'},
+{label:'Phosphorus',val:n.p,unit:'mg',dec:0,dv:DV.p,color:'#4f46e5'},
+{label:'Magnesium',val:n.mg,unit:'mg',dec:0,dv:DV.mg,color:'#0d9488'},
+{label:'Iron',val:n.fe,unit:'mg',dec:1,dv:DV.fe,color:'#be123c'},
+{label:'Zinc',val:n.zn,unit:'mg',dec:1,dv:DV.zn,color:'#d97706'},
+{label:'Vitamin C',val:n.vc,unit:'mg',dec:1,dv:DV.vc,color:'#16a34a'}
+];
+document.getElementById('microGrid').innerHTML=cards.map(c=>{
+const pct=Math.min(100,Math.max(0,pctDV(c.val,c.dv)));
+return`<div class="micro-card"><div class="micro-top"><span>${c.label}</span><span style="color:${c.color}">${pctDV(c.val,c.dv)}% DV</span></div><div class="micro-val" style="color:${c.color}">${c.val.toFixed(c.dec)} ${c.unit}</div><div class="micro-sub">${(c.val/pax).toFixed(c.dec)} ${c.unit} / PAX</div><div class="bar"><div style="width:${pct}%;background:${c.color}"></div></div></div>`;
+}).join('');
+}
+
+function updateTotalsUI(t){
+const {pax,scale,totalServedGrams,totalRawGrams,totalCostAed,sellExVat,sellInclVat,actualFcPct,nutrition:n,per100:p}=t;
+document.getElementById('kpiTotalCost').textContent=fmtMoney(totalCostAed);
+document.getElementById('kpiCostPerPax').textContent=fmtMoney(totalCostAed/pax);
+document.getElementById('kpiSuggestedPrice').textContent=fmtMoney(sellInclVat);
+document.getElementById('kpiFcPct').textContent=`${actualFcPct.toFixed(1)}%`;
+document.getElementById('nutritionWeightNote').textContent=`Scaled Weight: ${Math.round(totalServedGrams)} g • ${Math.round(p.kcal)} kcal / 100g • ${scale.toFixed(2)}x`;
+const pK=n.protein*4,cK=n.carbs*4,fK=n.fat*9,sum=Math.max(1,pK+cK+fK);
+const pp=(pK/sum)*100,cp=(cK/sum)*100,fp=(fK/sum)*100;
+document.getElementById('macroSplitBar').innerHTML=`<div style="width:${pp.toFixed(1)}%;background:#0ea5e9"></div><div style="width:${cp.toFixed(1)}%;background:#10b981"></div><div style="width:${fp.toFixed(1)}%;background:#f59e0b"></div>`;
+document.getElementById('macroSplitLegend').innerHTML=`<span><b style="color:#0284c7">●</b> Protein: ${pp.toFixed(0)}%</span><span><b style="color:#059669">●</b> Carbs: ${cp.toFixed(0)}%</span><span><b style="color:#d97706">●</b> Fat: ${fp.toFixed(0)}%</span>`;
+document.getElementById('calcTotalsRow').innerHTML=`<tr style="background:#f8fafc;font-weight:800"><td>Totals (${pax} PAX)</td><td>${Math.round(totalServedGrams)}g</td><td>${totalServedGrams>0?Math.round((totalServedGrams/totalRawGrams)*100):100}%</td><td>${fmtMoney(totalCostAed)}</td><td></td></tr>`;
+renderNutrition(t);
+}
+function refreshTotals(){updateTotalsUI(computeTotals())}
+
+function buildIngredientOptions(selectedCode){
+const groups={};
+const seen=new Set();
+FOOD_COURT_DB.forEach(db=>{
+  if(db.category==='Sub-Recipes'){ if(!groups['Sub-Recipes'])groups['Sub-Recipes']=[]; if(!seen.has(db.code)){seen.add(db.code);groups['Sub-Recipes'].push(db);} return; }
+  const c=db.category||'Other'; if(!seen.has(db.code)){seen.add(db.code); if(!groups[c])groups[c]=[]; groups[c].push(db);}
+});
+const order=['Sub-Recipes','Dairy','Butchery','Poultry','Fish','Seafood','Vegetable','Fruit','Grains/Dry','Pasta/Noodles','Bakery','Sauces/Condiments','Oil','Spices','Pantry'];
+let html='';
+order.forEach(cat=>{
+if(!groups[cat])return;
+const list=groups[cat].slice().sort((a,b)=>a.name.localeCompare(b.name));
+html+=`<optgroup label="${cat} (${list.length})">`+list.map(db=>`<option value="${db.code}" ${db.code===selectedCode?'selected':''}>${db.code} • ${db.name}</option>`).join('')+`</optgroup>`;
+});
+Object.keys(groups).forEach(cat=>{
+if(order.includes(cat))return;
+const list=groups[cat];
+html+=`<optgroup label="${cat} (${list.length})">`+list.map(db=>`<option value="${db.code}" ${db.code===selectedCode?'selected':''}>${db.code} • ${db.name}</option>`).join('')+`</optgroup>`;
+});
+return html;
+}
+
+function renderCalc(){
+const t=computeTotals(),{pax,scale,enrichedRows}=t;
+const pEl=document.getElementById('paxInput');if(pEl&&document.activeElement!==pEl)pEl.value=pax;
+const sEl=document.getElementById('scaleInput');if(sEl&&document.activeElement!==sEl)sEl.value=scale;
+const dn=document.getElementById('dishNameInput');if(dn&&document.activeElement!==dn)dn.value=state.activeDishName;
+const tf=document.getElementById('targetFoodCostInput');if(tf&&document.activeElement!==tf)tf.value=state.targetFoodCostPct;
+const vf=document.getElementById('vatPercentInput');if(vf&&document.activeElement!==vf)vf.value=t.vatPct;
+
+const all=getAllCatalog();
+const cats=[...new Set(all.map(d=>d.category))];
+const catSel=document.getElementById('calcCategorySelect');
+catSel.innerHTML='<option value="All">All Categories ('+all.length+')</option>'+cats.map(c=>`<option value="${c}">${c} (${all.filter(d=>d.category===c).length})</option>`).join('');
+catSel.value=state.calcCategory;
+
+const filtered=all.filter(d=>state.calcCategory==='All'||d.category===state.calcCategory);
+const dd=document.getElementById('autoFoodDropdown');
+const byCat={};filtered.forEach(d=>{if(!byCat[d.category])byCat[d.category]=[];byCat[d.category].push(d)});
+dd.innerHTML=`<option value="">-- Select Dish (${filtered.length}) --</option>`+Object.keys(byCat).map(c=>`<optgroup label="${c} (${byCat[c].length})">`+byCat[c].map(d=>`<option value="${d.id}" ${d.name===state.activeDishName?'selected':''}>${d.janaCode?d.janaCode+' • ':''}${d.name}</option>`).join('')+`</optgroup>`).join('');
+
+document.getElementById('calcRowsBody').innerHTML=enrichedRows.map((r,i)=>`
+<tr>
+<td><select data-row-code="${i}">${buildIngredientOptions(r.code)}</select></td>
+<td><input data-row-grams="${i}" type="number" min="0" step="1" value="${r.baseGrams.toFixed(0)}" style="font-weight:700"/></td>
+<td><input data-row-yield="${i}" type="number" min="1" max="100" step="1" value="${r.yieldPct.toFixed(0)}"/></td>
+<td style="font-weight:800" data-cell-cost="${i}">${fmtMoney(r.costAed)}</td>
+<td style="text-align:right"><button data-remove-row="${i}" class="btn btn-rose" style="padding:4px 8px;font-size:11px">Remove</button></td>
+</tr>`).join('');
+updateTotalsUI(t);
+}
+
+let sigExpandedCats={};
+function renderSignature(){
+const q=document.getElementById('sigSearchInput').value||'',cat=state.sigCategory;
+const matched=SIGNATURE_DISHES.map((d,i)=>({d,i})).filter(({d})=>(cat==='All'||d.category===cat)&&matchWords(`${d.name} ${d.category} ${d.method||''} ${d.desc||''} ${d.janaCode||''}`,q));
+document.getElementById('sigCountLabel').textContent=`Showing ${matched.length} of ${SIGNATURE_DISHES.length} dishes divided by category`;
+const groups={};matched.forEach(m=>{if(!groups[m.d.category])groups[m.d.category]=[];groups[m.d.category].push(m)});
+document.getElementById('sigSections').innerHTML=Object.keys(groups).map(cName=>{
+const list=groups[cName],isExpanded=sigExpandedCats[cName]||q.length>0||state.sigCategory!=='All';
+const MAX=12,shown=isExpanded?list:list.slice(0,MAX),rem=list.length-shown.length;
+return`<div class="card space-y-3">
+<div class="section-head"><h3 style="margin:0;font-size:16px;font-weight:800">${cName} <span style="font-size:12px;color:#64748b">(${list.length} dishes)</span></h3></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+${shown.map(({d,i})=>{
+const calcCost=estimateDishCost(d.items),cost=d.sheet?d.sheet.cost:calcCost,menuSp=d.sheet?d.sheet.menu:calcCost/(Math.max(5,state.targetFoodCostPct)/100)*(1+state.vatPct/100);
+return`<div class="card space-y-2"><div>
+<div class="flex items-center justify-between gap-2"><span class="cat-pill">${d.category}</span><span style="font-family:monospace;font-size:11px;font-weight:700;color:#64748b">${d.janaCode||''}</span></div>
+<h4 style="margin:8px 0 4px;font-size:14px;font-weight:800">${d.name}</h4>
+<p style="margin:0 0 6px;font-size:12px;color:#475569">${d.desc||''}</p>
+<p style="margin:0;font-size:11px;color:#64748b">Method: ${d.method||'Standard'} • Cost: <b>${fmtMoney(cost)}</b> • Menu: <b>${fmtMoney(menuSp)}</b></p></div>
+<button data-load-dish="${i}" class="btn btn-dark" style="width:100%">Load into Calculator</button></div>`;
+}).join('')}</div>
+${rem>0?`<div style="text-align:center;margin-top:10px"><button data-expand-cat="${cName}" class="btn btn-light">Show all ${list.length} dishes (+${rem} more)</button></div>`:''}
+</div>`;
+}).join('')||'<div class="card">No dishes match.</div>';
+}
+
+let subExpandedMethods={};
+function renderSubRecipes(){
+const q=document.getElementById('subSearchInput').value||'',lib=state.subLibrary;
+document.getElementById('subStatsRow').innerHTML=[
+{label:'Sub-Recipes',val:SUB_RECIPES.length,sub:'12 methods × 10'},
+{label:'Signature Menu',val:SIGNATURE_DISHES.length,sub:'By category'},
+{label:'Combined Library',val:SUB_RECIPES.length+SIGNATURE_DISHES.length,sub:'All loadable'},
+{label:'Food Court DB',val:FOOD_COURT_DB.length,sub:'Receiving + sub'}
+].map(s=>`<div class="card"><div style="font-size:11px;font-weight:700;color:#64748b">${s.label}</div><div style="font-size:18px;font-weight:800">${s.val}</div><div style="font-size:11px;color:#64748b">${s.sub}</div></div>`).join('');
+
+let items=[];
+if(lib==='subrecipes')items=SUB_RECIPES.map(r=>({type:'sub',code:r.code,name:r.name,group:r.category,method:r.method,desc:r.desc,items:r.items,yieldGrams:r.yieldGrams}));
+else if(lib==='allmenu')items=SIGNATURE_DISHES.map((d,i)=>({type:'menu',idx:i,code:d.janaCode||`DISH-${i+1}`,name:d.name,group:d.category,method:d.method,desc:d.desc,items:d.items}));
+else{const subs=SUB_RECIPES.map(r=>({type:'sub',code:r.code,name:r.name,group:r.category,method:r.method,desc:r.desc,items:r.items,yieldGrams:r.yieldGrams}));const mens=SIGNATURE_DISHES.map((d,i)=>({type:'menu',idx:i,code:d.janaCode||`DISH-${i+1}`,name:d.name,group:d.category,method:d.method,desc:d.desc,items:d.items}));items=[...subs,...mens]}
+
+const cats=[...new Set(items.map(x=>x.group))];
+const catSel=document.getElementById('subCategorySelect');
+catSel.innerHTML=`<option value="All">All ${lib==='subrecipes'?'Methods':lib==='allmenu'?'Categories':'Groups'} (${items.length})</option>`+cats.map(c=>`<option value="${c}">${c} (${items.filter(x=>x.group===c).length})</option>`).join('');
+if(!cats.includes(state.subCategory))state.subCategory='All';catSel.value=state.subCategory;
+
+const filtered=items.filter(x=>(state.subCategory==='All'||x.group===state.subCategory)&&matchWords(`${x.code} ${x.name} ${x.group} ${x.method||''} ${x.desc||''}`,q));
+document.getElementById('subCountLabel').textContent=`Showing ${filtered.length} of ${items.length} ${lib==='subrecipes'?'Sub-Recipes':lib==='allmenu'?'Menu Dishes':'Library Items'}`;
+const groups={};filtered.forEach(x=>{if(!groups[x.group])groups[x.group]=[];groups[x.group].push(x)});
+document.getElementById('subSections').innerHTML=Object.keys(groups).map(gName=>{
+const list=groups[gName],isExp=subExpandedMethods[gName]||q.length>0||state.subCategory!=='All'||lib!=='subrecipes';
+const MAX=12,shown=isExp?list:list.slice(0,MAX),rem=list.length-shown.length;
+return`<div class="card space-y-3">
+<div class="section-head"><h3 style="margin:0;font-size:16px;font-weight:800">${gName} <span style="font-size:12px;color:#64748b">(${list.length} items)</span></h3></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+${shown.map(x=>{
+let costPerKg=x.type==='sub'?calcComposition(x.items).costPerKg:estimateDishCost(x.items)*10;
+return`<div class="card space-y-2"><div>
+<div class="flex items-center justify-between gap-2"><span class="cat-pill" style="background:${x.type==='sub'?'#fef3c7':'#e0f2fe'};color:${x.type==='sub'?'#92400e':'#075985'}">${x.code}</span><span style="font-size:11px;color:#64748b;font-weight:700">${x.type==='sub'?`Yield: ${x.yieldGrams}g`:'Menu Dish'}</span></div>
+<h4 style="margin:8px 0 4px;font-size:14px;font-weight:800">${x.name}</h4>
+<p style="margin:0 0 6px;font-size:12px;color:#475569">${x.desc||''}</p>
+<p style="margin:0;font-size:11px;color:#64748b">Method: ${x.method||'Standard'} • ${x.items.length} components • Cost/kg: <b>${fmtMoney(costPerKg)}</b></p></div>
+<div class="flex gap-2"><button data-load-item="${x.type}|${x.type==='menu'?x.idx:x.code}" class="btn btn-dark" style="flex:1;font-size:12px">Load</button><button data-insert-item="${x.type==='menu'?x.idx:x.code}" class="btn btn-emerald-soft" style="flex:1;font-size:12px">Insert into Dish</button></div></div>`;
+}).join('')}</div>
+${rem>0?`<div style="text-align:center;margin-top:10px"><button data-expand-group="${gName}" class="btn btn-light">Show all ${list.length} items (+${rem} more)</button></div>`:''}
+</div>`;
+}).join('')||'<div class="card">No items match.</div>';
+}
+
+function renderEngineering(){
+const catFilter=state.engCategory,groups={};
+SIGNATURE_DISHES.forEach((d,idx)=>{
+if(catFilter!=='All'&&d.category!==catFilter)return;
+const pax=Math.max(1,d.pax||1);
+const cost=d.sheet?d.sheet.cost:estimateDishCost(d.items);
+const sp29=d.sheet?d.sheet.sp29:cost/0.29;
+const spIncl=d.sheet?d.sheet.spIncl:sp29*1.15;
+const menu=d.sheet?d.sheet.menu:spIncl;
+const minus15=d.sheet?d.sheet.minus15:menu/1.15;
+const gpAed=d.sheet?d.sheet.gpAed:minus15-cost;
+const gpPct=d.sheet?d.sheet.gpPct:Math.round((gpAed/minus15)*100);
+const fcPct=d.sheet?d.sheet.fcPct:Math.round((cost/minus15)*100);
+if(!groups[d.category])groups[d.category]=[];
+groups[d.category].push({idx,janaCode:d.janaCode||'—',name:d.name,category:d.category,pax,cost,sp29,spIncl,menu,minus15,gpAed,gpPct,fcPct});
+});
+const allCats=[...new Set(SIGNATURE_DISHES.map(d=>d.category))];
+const sel=document.getElementById('engCategorySelect');
+sel.innerHTML='<option value="All">All Categories ('+SIGNATURE_DISHES.length+')</option>'+allCats.map(c=>`<option value="${c}">${c} (${SIGNATURE_DISHES.filter(d=>d.category===c).length})</option>`).join('');
+sel.value=catFilter;
+
+document.getElementById('engCategorySummary').innerHTML=Object.keys(groups).map(cat=>{
+const list=groups[cat],avgCost=list.reduce((s,r)=>s+r.cost,0)/list.length,avgMenu=list.reduce((s,r)=>s+r.menu,0)/list.length,avgGpPct=list.reduce((s,r)=>s+r.gpPct,0)/list.length,top=[...list].sort((a,b)=>b.gpAed-a.gpAed)[0];
+return`<div class="card space-y-2"><div class="flex items-center justify-between"><span class="cat-pill">${cat}</span><span style="font-size:11px;font-weight:700;color:#64748b">${list.length} dishes</span></div><div style="font-size:12px;color:#475569">Avg Cost: <b>${fmtMoney(avgCost)}</b> • Avg Menu: <b>${fmtMoney(avgMenu)}</b></div><div style="font-size:12px;color:#475569">Avg GP: <b style="color:#047857">${avgGpPct.toFixed(0)}%</b> • Top: <b>${top?top.name:''}</b></div></div>`;
+}).join('')||'<div class="card">No dishes.</div>';
+
+document.getElementById('engSections').innerHTML=Object.keys(groups).map(cat=>{
+const list=[...groups[cat]].sort((a,b)=>b.gpAed-a.gpAed),shown=list.slice(0,60),rem=list.length-shown.length;
+return`<div class="card space-y-3"><div class="section-head"><h3 style="margin:0;font-size:15px;font-weight:800">${cat} <span style="font-size:12px;font-weight:600;color:#64748b">(${list.length} dishes • Ranked by GP AED${rem>0?' • Top 60 shown':''})</span></h3></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Rank</th><th>Jana Code</th><th>Dish</th><th>Cost</th><th>SP @ 29%</th><th>SP incl. 15%</th><th>Menu Price</th><th>Minus 15%</th><th>GP AED</th><th>GP %</th><th>FC %</th><th>Action</th></tr></thead><tbody>
+${shown.map((r,idx)=>`<tr><td><span class="rank-badge">${idx+1}</span></td><td style="font-family:monospace;font-weight:700">${r.janaCode}</td><td style="font-weight:700">${r.name}</td><td style="font-weight:700">${fmtMoney(r.cost)}</td><td>${fmtMoney(r.sp29)}</td><td>${fmtMoney(r.spIncl)}</td><td style="font-weight:800;color:#047857">${fmtMoney(r.menu)}</td><td>${fmtMoney(r.minus15)}</td><td style="font-weight:800;color:#047857">${fmtMoney(r.gpAed)}</td><td>${r.gpPct}%</td><td>${r.fcPct}%</td><td><button data-load-dish="${r.idx}" class="btn btn-dark" style="padding:4px 8px;font-size:11px">Load</button></td></tr>`).join('')}
+</tbody></table></div></div>`;
+}).join('');
+}
+
+function renderCodes(){
+const q=document.getElementById('codesSearchInput').value||'',cat=state.codesCategory;
+const filtered=FOOD_COURT_DB.filter(i=>(cat==='All'||i.category===cat)&&matchWords(`${i.code} ${i.name} ${i.category}`,q));
+document.getElementById('codesCountLabel').textContent=`Showing ${filtered.length} of ${FOOD_COURT_DB.length} ingredients`;
+document.getElementById('codesTableBody').innerHTML=filtered.map(item=>`
+<tr><td style="font-family:monospace;font-weight:700">${item.code}</td><td style="font-weight:600">${item.name}</td><td>${item.category}</td><td>${item.unit||'KG'}</td>
+<td><input data-cost-edit="${item.code}" type="number" step="0.1" min="0" value="${(+item.costPerKgAed||0).toFixed(2)}" style="width:78px;font-weight:700"/></td>
+<td>${Math.round(item.kcal)}</td><td>${(+item.protein||0).toFixed(1)}g</td><td>${(+item.fat||0).toFixed(1)}g</td><td>${(+item.carbs||0).toFixed(1)}g</td></tr>`).join('');
+}
+
+/* ================= OFFLINE PURE-JS PDF GENERATOR ================= */
+function pdfSafeText(str){
+return String(str??'')
+  .replace(/[–—]/g,'-').replace(/•|●/g,'*').replace(/×/g,'x')
+  .replace(/रू|₹/g,'NPR ').replace(/[^\x20-\x7E]/g,'')
+  .replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+
+function buildReportModel(type){
+const now=new Date().toLocaleString(), currency=state.currency;
+const meta={title:'Food Cost & Nutrition Studio',subtitle:'Credit by Ramesh k.c • Kitchen & Menu Manual',generated:now,currency};
+if(type==='recipe'){
+const t=computeTotals(), n=t.nutrition, p=t.per100, pax=t.pax;
+return{ ...meta, reportTitle:`RECIPE MANUAL: ${state.activeDishName}`,
+  kpis:[['Total Food Cost',fmtMoney(t.totalCostAed)],['Cost / PAX',fmtMoney(t.totalCostAed/pax)],['Sell Excl. VAT',fmtMoney(t.sellExVat)],[`VAT (${t.vatPct}%)`,fmtMoney(t.vatAmount)],['Final Price Incl. VAT',fmtMoney(t.sellInclVat)],[`Net Profit (FC ${t.actualFcPct.toFixed(1)}%)`,fmtMoney(t.profitAed)]],
+  info:`${pax} PAX | Scale ${t.scale.toFixed(2)}x | Served ${Math.round(t.totalServedGrams)}g | Purchased ${Math.round(t.totalRawGrams)}g`,
+  tables:[
+    {title:'1. Recipe Ingredients',headers:['Code','Ingredient / Sub-Recipe','Served','Yield','Raw','Cost','kcal','Prot','Fat','Carb'],widths:[50,155,40,32,38,52,35,35,35,35],
+     rows:t.enrichedRows.map(r=>{const f=r.grams/100;return[r.code,r.item.name,`${r.grams.toFixed(0)}g`,`${r.yieldPct.toFixed(0)}%`,`${r.rawGrams.toFixed(0)}g`,fmtMoney(r.costAed),`${Math.round((+r.item.kcal||0)*f)}`,`${((+r.item.protein||0)*f).toFixed(1)}g`,`${((+r.item.fat||0)*f).toFixed(1)}g`,`${((+r.item.carbs||0)*f).toFixed(1)}g`]})},
+    {title:'2. Nutrition Facts',headers:['Nutrient','Total','Per PAX','Per 100g','% DV'],widths:[150,115,115,115,96],
+     rows:[['Calories',`${Math.round(n.kcal)} kcal`,`${Math.round(n.kcal/pax)} kcal`,`${Math.round(p.kcal)} kcal`,`${pctDV(n.kcal,DV.kcal)}% DV`],['Total Fat',`${n.fat.toFixed(1)} g`,`${(n.fat/pax).toFixed(1)} g`,`${p.fat.toFixed(1)} g`,`${pctDV(n.fat,DV.fat)}% DV`],['Carbohydrates',`${n.carbs.toFixed(1)} g`,`${(n.carbs/pax).toFixed(1)} g`,`${p.carbs.toFixed(1)} g`,`${pctDV(n.carbs,DV.carbs)}% DV`],['Dietary Fiber',`${n.fiber.toFixed(1)} g`,`${(n.fiber/pax).toFixed(1)} g`,`${p.fiber.toFixed(1)} g`,`${pctDV(n.fiber,DV.fiber)}% DV`],['Total Sugars',`${n.sugar.toFixed(1)} g`,`${(n.sugar/pax).toFixed(1)} g`,`${p.sugar.toFixed(1)} g`,`${pctDV(n.sugar,DV.sugar)}% DV`],['Protein',`${n.protein.toFixed(1)} g`,`${(n.protein/pax).toFixed(1)} g`,`${p.protein.toFixed(1)} g`,`${pctDV(n.protein,DV.protein)}% DV`],['Sodium',`${Math.round(n.sodium)} mg`,`${Math.round(n.sodium/pax)} mg`,`${Math.round(p.sodium)} mg`,`${pctDV(n.sodium,DV.sodium)}% DV`]]
+    }
+  ]};
+}
+if(type==='signature'){
+const groups={};SIGNATURE_DISHES.forEach(d=>{if(!groups[d.category])groups[d.category]=[];groups[d.category].push(d)});
+return{...meta,reportTitle:`SIGNATURE MENU MANUAL (${SIGNATURE_DISHES.length} DISHES)`,kpis:[],
+  tables:Object.keys(groups).map(cat=>({title:`${cat} (${groups[cat].length} dishes)`,headers:['Code','Dish','Method','Cost','Menu Price'],widths:[60,250,100,75,110],
+    rows:groups[cat].map(d=>{const cost=d.sheet?d.sheet.cost:estimateDishCost(d.items);const menu=d.sheet?d.sheet.menu:cost/(Math.max(5,state.targetFoodCostPct)/100)*(1+state.vatPct/100);return[d.janaCode||'-',d.name,d.method||'',fmtMoney(cost),fmtMoney(menu)]})}))};
+}
+if(type==='subrecipes'){
+const groups={};SUB_RECIPES.forEach(r=>{if(!groups[r.category])groups[r.category]=[];groups[r.category].push(r)});
+return{...meta,reportTitle:`SUB-RECIPES & COOKING METHODS (${SUB_RECIPES.length} COMPONENTS)`,kpis:[],
+  tables:Object.keys(groups).map(cat=>({title:`${cat} (${groups[cat].length} recipes)`,headers:['Code','Sub-Recipe','Method','Yield','Cost/kg','Components'],widths:[50,145,65,45,65,225],
+    rows:groups[cat].map(r=>{const c=calcComposition(r.items);return[r.code,r.name,r.method,`${r.yieldGrams}g`,fmtMoney(c.costPerKg),r.items.map(it=>{const i=getItem(it.code);return`${i.name} ${it.grams}g`}).join(', ')]})}))};
+}
+if(type==='engineering'){
+const groups={};SIGNATURE_DISHES.forEach(d=>{if(!groups[d.category])groups[d.category]=[];groups[d.category].push(d)});
+return{...meta,reportTitle:'MENU ENGINEERING REPORT — CATEGORY BY CATEGORY',kpis:[],
+  tables:Object.keys(groups).map(cat=>{const list=groups[cat].map(d=>{const cost=d.sheet?d.sheet.cost:estimateDishCost(d.items);const sp29=d.sheet?d.sheet.sp29:cost/0.29;const spIncl=d.sheet?d.sheet.spIncl:sp29*1.15;const menu=d.sheet?d.sheet.menu:spIncl;const minus15=d.sheet?d.sheet.minus15:menu/1.15;const gpAed=d.sheet?d.sheet.gpAed:minus15-cost;const gpPct=d.sheet?d.sheet.gpPct:Math.round((gpAed/minus15)*100);const fcPct=d.sheet?d.sheet.fcPct:Math.round((cost/minus15)*100);return{name:d.name,code:d.janaCode||'-',cost,sp29,spIncl,menu,minus15,gpAed,gpPct,fcPct}}).sort((a,b)=>b.gpAed-a.gpAed);
+    return{title:`${cat} (${list.length} dishes)`,headers:['#','Code','Dish','Cost','SP29%','SP15%','Menu','Net','GP','GP%','FC%'],widths:[22,50,160,50,50,50,50,50,50,35,35],rows:list.map((r,i)=>[String(i+1),r.code,r.name,fmtMoney(r.cost),fmtMoney(r.sp29),fmtMoney(r.spIncl),fmtMoney(r.menu),fmtMoney(r.minus15),fmtMoney(r.gpAed),`${r.gpPct}%`,`${r.fcPct}%`])}})};
+}
+return{...meta,reportTitle:`FOOD COURT INGREDIENT DATABASE (${FOOD_COURT_DB.length} ITEMS)`,kpis:[],
+  tables:[{title:'Ingredients & Receiving Report',headers:['Code','Name','Category','Unit','Cost/kg','kcal','Prot','Fat','Carb'],widths:[55,195,75,75,55,35,35,35,35],
+    rows:FOOD_COURT_DB.map(item=>[item.code,item.name,item.category,item.unit||'KG',fmtMoney(item.costPerKgAed),`${Math.round(item.kcal)}`,`${(+item.protein||0).toFixed(1)}`,`${(+item.fat||0).toFixed(1)}`,`${(+item.carbs||0).toFixed(1)}`])}]};
+}
+
+function createPdfFromModel(model){
+const pageW=595,pageH=842,margin=32;const pages=[];let y=pageH-margin;let ops=[];
+function addPage(){if(ops.length){pages.push(ops.join('\n'));ops=[];}y=pageH-margin;}
+function addRaw(cmd){ops.push(cmd)}
+function drawText(text,x,yy,fontSize,bold=false){const f=bold?'F2':'F1';addRaw(`BT /${f} ${fontSize} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${pdfSafeText(text)}) Tj ET`)}
+function fitText(text,maxWidth,fontSize,bold=false){const s=pdfSafeText(text);const avgW=fontSize*(bold?0.55:0.5);const maxChars=Math.max(3,Math.floor(maxWidth/avgW));if(s.length<=maxChars)return s;return s.slice(0,maxChars-1)+'.'}
+function drawLine(x1,y1,x2,y2){addRaw(`${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S`)}
+function ensureSpace(h){if(y-h<margin+20){addPage();}}
+
+drawText('FOOD COST & NUTRITION STUDIO',margin,y,16,true);y-=18;
+drawText(model.subtitle,margin,y,9,false);y-=12;
+drawText(`Generated: ${model.generated}  |  Currency: ${model.currency}`,margin,y,8,false);y-=14;
+addRaw('0.5 w 0.1 0.1 0.1 RG');drawLine(margin,y,pageW-margin,y);y-=14;
+drawText(model.reportTitle,margin,y,13,true);y-=18;
+if(model.info){drawText(model.info,margin,y,9,false);y-=14;}
+if(model.kpis&&model.kpis.length){model.kpis.forEach(([k,v])=>{ensureSpace(16);drawText(`${k}:`,margin,y,9,true);drawText(v,margin+170,y,9,true);y-=14;});y-=6;}
+(model.tables||[]).forEach(tb=>{
+  ensureSpace(40);drawText(tb.title,margin,y,11,true);y-=15;
+  const totalW=tb.widths.reduce((a,b)=>a+b,0)||(pageW-margin*2),scale=(pageW-margin*2)/totalW;const xs=[margin];tb.widths.forEach(w=>xs.push(xs[xs.length-1]+w*scale));
+  function drawRow(cells,isHeader){
+    ensureSpace(18);
+    if(isHeader){addRaw('0.1 0.1 0.1 rg');addRaw(`${margin} ${(y-13).toFixed(1)} ${(pageW-margin*2).toFixed(1)} 15 re f`);addRaw('1 1 1 rg');}else{addRaw('0.1 0.1 0.1 rg');}
+    cells.forEach((c,i)=>{if(i>=xs.length-1)return;const w=(xs[i+1]-xs[i])-3;const txt=fitText(c,w,7,isHeader);drawText(txt,xs[i]+2,y-10,7,isHeader);});
+    addRaw('0.8 0.8 0.8 RG');drawLine(margin,y-13,pageW-margin,y-13);y-=15;
+  }
+  drawRow(tb.headers,true);(tb.rows||[]).forEach(r=>drawRow(r,false));y-=8;
+});
+if(ops.length)pages.push(ops.join('\n'));
+const objects=[];let objectId=1;function newObj(content){const id=objectId++;objects.push({id,content});return id}
+const fontRegularId=newObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+const fontBoldId=newObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+const pageIds=[];const pagesObjId=objectId++;
+pages.forEach(pageOps=>{const stream=`<< /Length ${pageOps.length} >>\nstream\n${pageOps}\nendstream`;const contentId=newObj(stream);const pageContent=`<< /Type /Page /Parent ${pagesObjId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`;const pageId=newObj(pageContent);pageIds.push(pageId);});
+const pagesDict=`<< /Type /Pages /Kids [${pageIds.map(id=>`${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+objects.push({id:pagesObjId,content:pagesDict});objects.sort((a,b)=>a.id-b.id);
+const catalogId=newObj(`<< /Type /Catalog /Pages ${pagesObjId} 0 R >>`);
+let pdf='%PDF-1.4\n';const offsets=[0];
+objects.forEach(obj=>{offsets[obj.id]=pdf.length;pdf+=`${obj.id} 0 obj\n${obj.content}\nendobj\n`;});
+const xrefPos=pdf.length;pdf+=`xref\n0 ${objectId}\n0000000000 65535 f \n`;
+for(let i=1;i<objectId;i++){const off=offsets[i]||0;pdf+=String(off).padStart(10,'0')+' 00000 n \n';}
+pdf+=`trailer\n<< /Size ${objectId} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+const bytes=new Uint8Array(pdf.length);for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&0xFF;
+return new Blob([bytes],{type:'application/pdf'});
+}
+
+let lastPdfBlob=null,lastPdfUrl=null,lastPdfFilename='manual.pdf';
+function updateDownloadStatus(text){const box=document.getElementById('downloadStatus');const txt=document.getElementById('downloadStatusText');txt.textContent=text;box.classList.remove('hidden');}
+function triggerBlobDownload(blob,filename){try{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a)},1500);return url;}catch(e){return null}}
+function openPrintModal(){document.getElementById('printModal').classList.remove('hidden');document.getElementById('downloadStatus').classList.add('hidden')}
+function closePrintModal(){document.getElementById('printModal').classList.add('hidden')}
+function generateCurrentPdf(){const model=buildReportModel(state.printType||'recipe');lastPdfBlob=createPdfFromModel(model);const cleanName=String(state.printType==='recipe'?state.activeDishName:state.printType).replace(/[^a-z0-9_-]+/gi,'_').slice(0,32);lastPdfFilename=`FoodCost_${cleanName}_${new Date().toISOString().slice(0,10)}.pdf`;if(lastPdfUrl){try{URL.revokeObjectURL(lastPdfUrl)}catch(e){}}lastPdfUrl=URL.createObjectURL(lastPdfBlob);return{model,blob:lastPdfBlob,url:lastPdfUrl,filename:lastPdfFilename};}
+function doDownloadPdf(){const{blob,url,filename}=generateCurrentPdf();const sizeKb=(blob.size/1024).toFixed(1);const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>document.body.removeChild(a),1000);updateDownloadStatus(`PDF generated (${sizeKb} KB): ${filename}. If preview blocked the download, use the buttons below.`);showToast(`PDF ready (${sizeKb} KB) — use Open/Share if blocked`);}
+async function sharePdf(){const{blob,filename}=generateCurrentPdf();const file=new File([blob],filename,{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`Food Cost Manual — ${state.activeDishName}`,text:'Food Cost & Nutrition Studio — Credit by Ramesh k.c'});showToast('Shared via phone sheet');return;}}catch(e){}try{if(navigator.share){await navigator.share({title:filename,text:`Food Cost Manual (${filename}) — Credit by Ramesh k.c`});showToast('Shared');return;}}catch(e){}updateDownloadStatus('Native Share unavailable. Tap "Open PDF in New Tab" or "Download Real PDF".');showToast('Share unavailable — use Open/Download');}
+function openPdfInNewTab(){const{url}=generateCurrentPdf();try{const w=window.open(url,'_blank');if(!w){updateDownloadStatus(`Popup blocked. Use Share PDF or Download HTML Manual.`);}else{showToast('Opened PDF in new tab');}}catch(e){updateDownloadStatus('Cannot open new tab here. Use Share PDF or Download HTML Manual.');}}
+function openPrintableTabAndPrint(){const model=buildReportModel(state.printType||'recipe');const html=buildPrintableHtmlDocument(model);const blob=new Blob([html],{type:'text/html;charset=utf-8;'});const url=URL.createObjectURL(blob);let w=null;try{w=window.open(url,'_blank')}catch(e){}if(!w){const iframe=document.createElement('iframe');iframe.style.position='fixed';iframe.style.right='0';iframe.style.bottom='0';iframe.style.width='0';iframe.style.height='0';iframe.style.border='0';document.body.appendChild(iframe);iframe.srcdoc=html;iframe.onload=()=>{try{iframe.contentWindow.focus();iframe.contentWindow.print()}catch(e){}setTimeout(()=>document.body.removeChild(iframe),10000);};updateDownloadStatus('Opened printable view in-frame. Use browser menu → Print → Save as PDF.');showToast('Printable prepared — use Print / Save as PDF');}else{updateDownloadStatus('Opened printable page in new tab with Print dialog. Choose "Save as PDF".');showToast('Printable opened — choose Save as PDF');}}
+function buildPrintableHtmlDocument(model){
+let body=`<div style="padding:18px;font-family:Arial,sans-serif;color:#0f172a"><div style="border-bottom:3px solid #0f172a;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-start"><div><h1 style="margin:0;font-size:20px">${escapeHtml(model.title)}</h1><p style="margin:3px 0 0;font-size:11px;color:#475569">${escapeHtml(model.subtitle)}</p></div><div style="text-align:right;font-size:10px"><b>Generated:</b> ${escapeHtml(model.generated)}<br/><b>Currency:</b> ${escapeHtml(model.currency)}</div></div><h2 style="margin:0 0 8px;font-size:16px">${escapeHtml(model.reportTitle)}</h2>`;
+if(model.info)body+=`<p style="margin:0 0 10px;font-size:11px;font-weight:700">${escapeHtml(model.info)}</p>`;
+if(model.kpis&&model.kpis.length){body+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">`;model.kpis.forEach(([k,v])=>{body+=`<div style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;padding:8px"><div style="font-size:10px;color:#475569;font-weight:700">${escapeHtml(k)}</div><div style="font-size:13px;font-weight:800">${escapeHtml(v)}</div></div>`});body+=`</div>`;}
+(model.tables||[]).forEach(tb=>{body+=`<h3 style="margin:12px 0 5px;font-size:12px;border-bottom:1px solid #0f172a;padding-bottom:3px">${escapeHtml(tb.title)}</h3>`;body+=`<table style="width:100%;border-collapse:collapse;font-size:9.5px;margin-bottom:10px"><thead><tr>`;tb.headers.forEach(h=>body+=`<th style="border:1px solid #cbd5e1;background:#0f172a;color:#fff;padding:4px 5px;text-align:left">${escapeHtml(h)}</th>`);body+=`</tr></thead><tbody>`;(tb.rows||[]).forEach(r=>{body+=`<tr>`+r.map(c=>`<td style="border:1px solid #cbd5e1;padding:4px 5px">${escapeHtml(c)}</td>`).join('')+`</tr>`;});body+=`</tbody></table>`;});
+body+=`<div style="margin-top:14px;padding-top:6px;border-top:1px solid #cbd5e1;text-align:center;font-size:9px;color:#64748b">Credit by Ramesh k.c • Food Cost &amp; Nutrition Studio</div></div>`;
+return `<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${escapeHtml(model.reportTitle)}</title><style>@media print{body{margin:0}}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){try{window.print()}catch(e){}},250)}<\/script></body></html>`;
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function doDownloadHtmlManual(){const model=buildReportModel(state.printType||'recipe');const html=buildPrintableHtmlDocument(model);const blob=new Blob([html],{type:'text/html;charset=utf-8;'});const filename=`FoodCost_Manual_${state.printType}_${new Date().toISOString().slice(0,10)}.html`;const url=triggerBlobDownload(blob,filename);lastPdfBlob=blob;lastPdfUrl=url;lastPdfFilename=filename;updateDownloadStatus(`Printable HTML generated (${(blob.size/1024).toFixed(1)} KB): ${filename}`);showToast('HTML manual generated');}
+function exportCsv(){const t=computeTotals();const L=[];const add=a=>L.push(a.map(v=>{const s=String(v??'');return/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}).join(','));add(['Food Cost & Nutrition Studio — Credit by Ramesh k.c']);add(['Recipe',state.activeDishName]);add(['PAX',t.pax]);add(['Scale',t.scale]);add(['Target FC %',state.targetFoodCostPct]);add(['VAT %',t.vatPct]);add(['Currency',state.currency]);L.push('');add(['Summary']);add(['Metric','Value']);add(['Total Cost',t.totalCostAed.toFixed(2)]);add(['Cost/PAX',(t.totalCostAed/t.pax).toFixed(2)]);add(['Selling Price Excl VAT',t.sellExVat.toFixed(2)]);add(['VAT Amount',t.vatAmount.toFixed(2)]);add(['Final Price Incl VAT',t.sellInclVat.toFixed(2)]);add(['Net Profit',t.profitAed.toFixed(2)]);add(['Actual FC %',t.actualFcPct.toFixed(2)]);L.push('');add(['Nutrition Total','Per PAX','Per 100g','%DV']);const n=t.nutrition,p=t.per100;[['Calories',n.kcal,DV.kcal],['Protein',n.protein,DV.protein],['Fat',n.fat,DV.fat],['Carbs',n.carbs,DV.carbs],['Fiber',n.fiber,DV.fiber],['Sugar',n.sugar,DV.sugar],['Sodium',n.sodium,DV.sodium],['Potassium',n.k,DV.k],['Calcium',n.ca,DV.ca],['Phosphorus',n.p,DV.p],['Magnesium',n.mg,DV.mg],['Iron',n.fe,DV.fe],['Zinc',n.zn,DV.zn],['Vitamin C',n.vc,DV.vc]].forEach(([l,v,dv])=>{add([l,v.toFixed(1),(v/t.pax).toFixed(1),pctDV(v,dv)+'%DV'])});const blob=new Blob(['\uFEFF'+L.join('\r\n')],{type:'text/csv;charset=utf-8;'});triggerBlobDownload(blob,`FoodCost_${state.activeDishName.replace(/[^a-z0-9]/gi,'_')}.csv`);showToast('CSV generated');}
+
+function activateTab(t){
+document.querySelectorAll('.nav-tab').forEach(b=>{const a=b.dataset.tab===t;b.classList.toggle('tab-active',a);b.classList.toggle('tab-inactive',!a)});
+document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('hidden',p.id!==`tab-${t}`));
+if(t==='engineering')renderEngineering();
+}
+document.querySelectorAll('.nav-tab').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
+
+document.getElementById('currencySelect').value=state.currency;
+document.getElementById('currencySelect').addEventListener('change',e=>{state.currency=e.target.value;sSet('fc_currency',state.currency);renderCalc();renderSignature();renderSubRecipes();renderEngineering();renderCodes()});
+
+document.getElementById('cloudSyncBtn').addEventListener('click',async()=>{
+const ok=await fcCloudLoadAll();
+if(ok){state.currency=sGet('fc_currency',state.currency);state.vatPct=+sGet('fc_vat_pct',String(state.vatPct))||state.vatPct;renderCalc();renderSignature();renderSubRecipes();renderEngineering();renderCodes();showToast('Cloud data loaded');}
+else showToast('Cloud not configured or offline');
+});
+
+document.getElementById('printBtnTop').addEventListener('click',openPrintModal);
+document.getElementById('printRecipeBtn').addEventListener('click',()=>{state.printType='recipe';openPrintModal()});
+document.getElementById('downloadPdfRecipeBtn').addEventListener('click',()=>{state.printType='recipe';doDownloadPdf()});
+document.getElementById('printSigBtn').addEventListener('click',()=>{state.printType='signature';doDownloadPdf()});
+document.getElementById('printSubBtn').addEventListener('click',()=>{state.printType='subrecipes';doDownloadPdf()});
+document.getElementById('printEngBtn').addEventListener('click',()=>{state.printType='engineering';doDownloadPdf()});
+document.getElementById('printCodesBtn').addEventListener('click',()=>{state.printType='codes';doDownloadPdf()});
+
+document.getElementById('closePrintModal').addEventListener('click',closePrintModal);
+document.getElementById('printModal').addEventListener('click',e=>{if(e.target.id==='printModal')closePrintModal()});
+document.querySelectorAll('[data-print-type]').forEach(b=>b.addEventListener('click',()=>{
+state.printType=b.dataset.printType;
+document.querySelectorAll('[data-print-type]').forEach(x=>{x.classList.remove('btn-dark');x.classList.add('btn-light')});
+b.classList.remove('btn-light');b.classList.add('btn-dark');
+document.getElementById('downloadStatus').classList.add('hidden');
+}));
+
+document.getElementById('confirmDownloadPdfBtn').addEventListener('click',doDownloadPdf);
+document.getElementById('sharePdfBtn').addEventListener('click',sharePdf);
+document.getElementById('sharePdfFallbackBtn').addEventListener('click',sharePdf);
+document.getElementById('openPrintTabBtn').addEventListener('click',openPrintableTabAndPrint);
+document.getElementById('openPdfNewTabBtn').addEventListener('click',openPdfInNewTab);
+document.getElementById('downloadHtmlManualBtn').addEventListener('click',doDownloadHtmlManual);
+document.getElementById('exportCsvModalBtn').addEventListener('click',exportCsv);
+document.getElementById('exportCsvBtn').addEventListener('click',exportCsv);
+document.getElementById('copyPdfInfoBtn').addEventListener('click',()=>{updateDownloadStatus(`File: ${lastPdfFilename} • Size: ${lastPdfBlob?(lastPdfBlob.size/1024).toFixed(1):0} KB • Tip: tap "Open Printable Page & Print" to print/save via system dialog.`)});
+
+document.getElementById('dishNameInput').addEventListener('input',e=>{state.activeDishName=e.target.value||'Custom Recipe'});
+document.getElementById('paxInput').addEventListener('input',e=>{state.pax=Math.max(1,parseInt(e.target.value,10)||1);refreshTotals()});
+document.getElementById('scaleInput').addEventListener('input',e=>{state.scale=Math.max(.1,+e.target.value||1);refreshTotals()});
+document.getElementById('targetFoodCostInput').addEventListener('input',e=>{state.targetFoodCostPct=Math.max(5,Math.min(95,+e.target.value||30));refreshTotals()});
+document.getElementById('vatPercentInput').addEventListener('input',e=>{state.vatPct=Math.max(0,Math.min(50,+e.target.value||0));sSet('fc_vat_pct',String(state.vatPct));refreshTotals()});
+document.getElementById('calcCategorySelect').addEventListener('change',e=>{state.calcCategory=e.target.value;renderCalc()});
+document.getElementById('autoFoodDropdown').addEventListener('change',e=>{if(e.target.value)loadDishById(e.target.value)});
+
+document.getElementById('calcRowsBody').addEventListener('change',e=>{
+if(e.target.dataset.rowCode!==undefined){state.rows[+e.target.dataset.rowCode].code=e.target.value;refreshTotals();renderCalc()}
+if(e.target.dataset.rowYield!==undefined){const i=+e.target.dataset.rowYield;state.rows[i].yieldPct=Math.max(1,Math.min(100,+e.target.value||100));refreshTotals()}
+});
+document.getElementById('calcRowsBody').addEventListener('input',e=>{
+const i=e.target.dataset.rowGrams;if(i===undefined)return;
+state.rows[+i].grams=Math.max(0,+e.target.value||0);refreshTotals();
+});
+document.getElementById('calcRowsBody').addEventListener('click',e=>{
+if(e.target.dataset.removeRow!==undefined){state.rows.splice(+e.target.dataset.removeRow,1);renderCalc()}
+});
+document.getElementById('addRowBtn').addEventListener('click',()=>{state.rows.push({code:'SR-001',grams:50,yieldPct:100});renderCalc();showToast('Added Sub-Recipe row (SR-001)')});
+
+document.getElementById('applyJanaBtn').addEventListener('click',()=>{
+state.targetFoodCostPct=29;state.vatPct=15;state.manualSellingPriceAed=null;
+document.getElementById('targetFoodCostInput').value=29;document.getElementById('vatPercentInput').value=15;
+renderCalc();showToast('Applied Jana standard: 29% FC & 15% Tax');
+});
+
+document.getElementById('sigSections').addEventListener('click',e=>{
+const exp=e.target.closest('[data-expand-cat]');if(exp){sigExpandedCats[exp.dataset.expandCat]=true;renderSignature();return}
+const b=e.target.closest('[data-load-dish]');if(!b)return;
+const d=SIGNATURE_DISHES[+b.dataset.loadDish];if(!d)return;
+state.pax=d.pax;state.activeDishName=d.name;state.manualSellingPriceAed=null;state.scale=1;
+if(d.sheet){state.targetFoodCostPct=29;state.vatPct=15;}else{state.targetFoodCostPct=30;state.vatPct=5;}
+state.rows=d.items.map(normRow);activateTab('calculator');renderCalc();showToast(`Loaded "${d.name}"`);
+});
+
+document.getElementById('subLibrarySelect').addEventListener('change',e=>{state.subLibrary=e.target.value;state.subCategory='All';renderSubRecipes()});
+document.getElementById('subCategorySelect').addEventListener('change',e=>{state.subCategory=e.target.value;renderSubRecipes()});
+document.getElementById('subSearchInput').addEventListener('input',renderSubRecipes);
+
+document.getElementById('subSections').addEventListener('click',e=>{
+const exp=e.target.closest('[data-expand-group]');if(exp){subExpandedMethods[exp.dataset.expandGroup]=true;renderSubRecipes();return}
+const loadBtn=e.target.closest('[data-load-item]');
+if(loadBtn){
+const [type,key]=loadBtn.dataset.loadItem.split('|');
+if(type==='sub'){
+const r=SUB_RECIPES.find(x=>x.code===key);if(!r)return;
+state.pax=1;state.activeDishName=`${r.name} (${r.code})`;state.manualSellingPriceAed=null;state.scale=1;
+state.rows=r.items.map(normRow);activateTab('calculator');renderCalc();showToast(`Loaded sub-recipe "${r.name}"`);
+}else{
+const d=SIGNATURE_DISHES[+key];if(!d)return;
+state.pax=d.pax;state.activeDishName=d.name;state.manualSellingPriceAed=null;state.scale=1;
+if(d.sheet){state.targetFoodCostPct=29;state.vatPct=15;}else{state.targetFoodCostPct=30;state.vatPct=5;}
+state.rows=d.items.map(normRow);activateTab('calculator');renderCalc();showToast(`Loaded "${d.name}"`);
+}return;
+}
+const insBtn=e.target.closest('[data-insert-item]');
+if(insBtn){
+const key=insBtn.dataset.insertItem;
+if(/^\d+$/.test(key)){const d=SIGNATURE_DISHES[+key];if(!d)return;const first=d.items[0];if(first)insertComponentIntoDish(first.code)}
+else insertComponentIntoDish(key);
+}
+});
+
+document.getElementById('engCategorySelect').addEventListener('change',e=>{state.engCategory=e.target.value;renderEngineering()});
+document.getElementById('engRefreshBtn').addEventListener('click',()=>{renderEngineering();showToast('Recalculated')});
+document.getElementById('engSections').addEventListener('click',e=>{
+const b=e.target.closest('[data-load-dish]');if(!b)return;
+const d=SIGNATURE_DISHES[+b.dataset.loadDish];if(!d)return;
+state.pax=d.pax;state.activeDishName=d.name;state.manualSellingPriceAed=null;state.scale=1;
+if(d.sheet){state.targetFoodCostPct=29;state.vatPct=15;}else{state.targetFoodCostPct=30;state.vatPct=5;}
+state.rows=d.items.map(normRow);activateTab('calculator');renderCalc();showToast(`Loaded "${d.name}"`);
+});
+
+document.querySelectorAll('.scale-pill').forEach(btn=>{
+btn.addEventListener('click',()=>{
+document.querySelectorAll('.scale-pill').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');state.scale=+btn.dataset.scale||1;
+const sEl=document.getElementById('scaleInput');if(sEl)sEl.value=state.scale;refreshTotals();
+});
+});
+
+document.getElementById('codesCategorySelect').addEventListener('change',e=>{state.codesCategory=e.target.value;renderCodes()});
+document.getElementById('codesSearchInput').addEventListener('input',renderCodes);
+document.getElementById('codesTableBody').addEventListener('change',e=>{
+const code=e.target.dataset.costEdit;if(!code)return;
+const item=FOOD_COURT_DB.find(x=>x.code===code);if(!item)return;
+const val=Math.max(0,+e.target.value||0);item.costPerKgAed=val;
+try{const ov=JSON.parse(sGet('fc_cost_overrides','{}'));ov[code]=val;sSet('fc_cost_overrides',JSON.stringify(ov))}catch(err){}
+renderCalc();renderSignature();renderSubRecipes();renderEngineering();showToast(`Updated cost for ${item.name}`);
+});
+
+document.getElementById('resetDemoBtn').addEventListener('click',()=>{
+state.pax=1;state.scale=1;state.manualSellingPriceAed=null;state.targetFoodCostPct=30;state.vatPct=5;
+state.activeDishName='Eggs Benedict (Smoked Salmon)';
+state.rows=[{code:'1250007',grams:120,yieldPct:100},{code:'1119004',grams:65,yieldPct:100},{code:'D-01',grams:35,yieldPct:100}];
+renderCalc();showToast('Reset to Eggs Benedict');
+});
+
+/* ================= IN-APP MENU EDITOR LOGIC ================= */
+const P={ dishOverrides:'fc_dish_overrides', customDishes:'fc_custom_dishes', deletedDishes:'fc_deleted_dishes',
+  subOverrides:'fc_sub_overrides', customSubs:'fc_custom_subs', deletedSubs:'fc_deleted_subs',
+  ingOverrides:'fc_ing_overrides', customIngs:'fc_custom_ings', deletedIngs:'fc_deleted_ings',
+  customCats:'fc_custom_categories' };
+const METHOD_GROUPS=['Baking','Grilling','Steaming','Roasting','Frying','Poaching','Braising','Sautéing','Simmering','Blanching','Smoking','Sous Vide'];
+const ING_BASE_CATS=['Dairy','Butchery','Poultry','Fish','Seafood','Vegetable','Fruit','Grains/Dry','Pasta/Noodles','Bakery','Sauces/Condiments','Oil','Spices','Pantry'];
+
+function readJSON(key,fallback){try{return JSON.parse(sGet(key,JSON.stringify(fallback)))}catch(e){return fallback}}
+function writeJSON(key,val){sSet(key,JSON.stringify(val))}
+
+const BASE_DISH_UIDS=new Set(SIGNATURE_DISHES.map(d=>d.uid));
+const BASE_SUB_CODES=new Set(SUB_RECIPES.map(sr=>sr.code));
+const BASE_ING_CODES=new Set(RAW_DB.map(x=>x.code));
+
+let deletedDishes=readJSON(P.deletedDishes,[]);
+let dishOverrides=readJSON(P.dishOverrides,{});
+let customDishes=readJSON(P.customDishes,[]);
+let deletedSubs=readJSON(P.deletedSubs,[]);
+let subOverrides=readJSON(P.subOverrides,{});
+let customSubs=readJSON(P.customSubs,[]);
+let deletedIngs=readJSON(P.deletedIngs,[]);
+let ingOverrides=readJSON(P.ingOverrides,{});
+let customIngs=readJSON(P.customIngs,[]);
+let customCats=readJSON(P.customCats,[]);
+
+let currentDishUid='';
+let currentSubCode='';
+let currentIngCode='';
+
+function fcFindItem(code){return FOOD_COURT_DB.find(x=>x.code===code)||RAW_DB.find(x=>x.code===code)||null}
+
+function fcCalcFromItems(items){
+let cost=0,totalG=0;const nut={kcal:0,protein:0,fat:0,carbs:0,fiber:0,sugar:0,sodium:0,k:0,ca:0,p:0,mg:0,fe:0,zn:0,vc:0};
+(items||[]).forEach(it=>{const item=fcFindItem(it.code);if(!item)return;const g=Math.max(0,Number(it.grams)||0);const yp=it.yieldPct!==undefined?Math.max(1,Math.min(100,Number(it.yieldPct)||100)):100;const rawG=g/(yp/100);cost+=(rawG/1000)*(Number(item.costPerKgAed)||0);totalG+=g;const f=g/100;Object.keys(nut).forEach(k=>{nut[k]+=(Number(item[k])||0)*f});});
+const f100=totalG>0?100/totalG:0;const per100={};Object.keys(nut).forEach(k=>{per100[k]=nut[k]*f100});
+return{cost,totalG,nut,per100,costPerKg:totalG>0?cost/(totalG/1000):0};
+}
+
+function refreshSubDbItems(){
+for(let i=FOOD_COURT_DB.length-1;i>=0;i--){const it=FOOD_COURT_DB[i];if(it.category==='Sub-Recipes'&&!SUB_RECIPES.some(sr=>sr.code===it.code))FOOD_COURT_DB.splice(i,1);}
+SUB_RECIPES.forEach(sr=>{const comp=calcComposition(sr.items);sr.costPerKgAed=comp.costPerKg;sr.per100=comp.per100;
+const dbData={code:sr.code,name:`${sr.name} (Sub-Recipe)`,category:'Sub-Recipes',unit:'KG',costPerKgAed:comp.costPerKg,kcal:comp.per100.kcal,protein:comp.per100.protein,fat:comp.per100.fat,carbs:comp.per100.carbs,fiber:comp.per100.fiber,sugar:comp.per100.sugar,sodium:comp.per100.sodium,k:comp.per100.k,ca:comp.per100.ca,p:comp.per100.p,mg:comp.per100.mg,fe:comp.per100.fe,zn:comp.per100.zn,vc:comp.per100.vc};
+let dbItem=FOOD_COURT_DB.find(x=>x.code===sr.code);if(dbItem)Object.assign(dbItem,dbData);else FOOD_COURT_DB.push(dbData);});
+}
+
+function fcIsCodeUsed(code){return SIGNATURE_DISHES.some(d=>(d.items||[]).some(it=>it.code===code))||SUB_RECIPES.some(sr=>(sr.items||[]).some(it=>it.code===code))}
+function defaultIngredientCode(){return FOOD_COURT_DB.some(x=>x.code==='V-01')?'V-01':(RAW_DB[0]?RAW_DB[0].code:'')}
+
+function addItemRow(containerId,code,grams,yp){
+const container=document.getElementById(containerId);if(!container)return;
+const row=document.createElement('div');row.className='flex flex-wrap gap-2 items-center';row.style.cssText='border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#f8fafc';
+const sel=document.createElement('select');sel.className='ed-item-code';sel.style.cssText='flex:2;min-width:170px';sel.innerHTML=buildIngredientOptions(code||defaultIngredientCode());
+const gramsInput=document.createElement('input');gramsInput.className='ed-item-grams';gramsInput.type='number';gramsInput.min='0';gramsInput.step='1';gramsInput.value=grams!==undefined?grams:100;gramsInput.style.cssText='width:90px;font-weight:700';gramsInput.placeholder='Grams';
+const ypInput=document.createElement('input');ypInput.className='ed-item-yield';ypInput.type='number';ypInput.min='1';ypInput.max='100';ypInput.step='1';ypInput.value=yp!==undefined?yp:100;ypInput.style.cssText='width:80px';ypInput.placeholder='Yield%';
+const rm=document.createElement('button');rm.type='button';rm.className='btn btn-rose ed-item-remove';rm.style.cssText='padding:4px 8px;font-size:11px';rm.textContent='Remove';
+row.appendChild(sel);row.appendChild(gramsInput);row.appendChild(ypInput);row.appendChild(rm);container.appendChild(row);
+rm.addEventListener('click',()=>{row.remove();updateEditorSummaries()});
+[sel,gramsInput,ypInput].forEach(el=>{el.addEventListener('change',updateEditorSummaries);el.addEventListener('input',updateEditorSummaries)});
+updateEditorSummaries();
+}
+
+function collectRows(containerId){
+const rows=document.querySelectorAll('#'+containerId+' > div');const out=[];
+rows.forEach(r=>{const codeEl=r.querySelector('.ed-item-code');const gramsEl=r.querySelector('.ed-item-grams');const ypEl=r.querySelector('.ed-item-yield');if(!codeEl)return;const code=codeEl.value;const grams=Math.max(0,Number(gramsEl?gramsEl.value:0)||0);const yp=ypEl?Math.max(1,Math.min(100,Number(ypEl.value)||100)):100;if(code&&grams>0)out.push({code,grams,yieldPct:yp})});
+return out;
+}
+
+function updateEditorSummaries(){
+const dishSum=document.getElementById('edDishSummary');if(dishSum){const items=collectRows('edDishRows');const calc=fcCalcFromItems(items);const menuPrice=parseFloat(document.getElementById('edDishMenuPrice').value);let extra='';if(Number.isFinite(menuPrice)&&menuPrice>0)extra=` • Menu Price: ${fmtMoney(menuPrice)} • FC: ${((calc.cost/menuPrice)*100).toFixed(1)}%`;dishSum.textContent=`Total Cost: ${fmtMoney(calc.cost)} • Served Weight: ${Math.round(calc.totalG)}g • Calories: ${Math.round(calc.nut.kcal)} kcal • Protein: ${calc.nut.protein.toFixed(1)}g • Fat: ${calc.nut.fat.toFixed(1)}g • Carbs: ${calc.nut.carbs.toFixed(1)}g${extra}`;}
+const subSum=document.getElementById('edSubSummary');if(subSum){const items=collectRows('edSubRows');const calc=fcCalcFromItems(items);subSum.textContent=`Components: ${items.length} • Batch Weight: ${Math.round(calc.totalG)}g • Batch Cost: ${fmtMoney(calc.cost)} • Cost/kg: ${fmtMoney(calc.costPerKg)} • kcal/100g: ${Math.round(calc.per100.kcal)} • Protein/100g: ${calc.per100.protein.toFixed(1)}g`;}
+}
+
+function getAllCategories(){const set=new Set();SIGNATURE_DISHES.forEach(d=>{if(d.category)set.add(d.category)});customCats.forEach(c=>{if(c)set.add(c)});return[...set]}
+
+function fillDishCategorySelect(selected){
+const sel=document.getElementById('edDishCategory');if(!sel)return;const cats=getAllCategories();
+sel.innerHTML=cats.map(c=>`<option value="${escapeHtmlAttr(c)}">${escapeHtmlText(c)}</option>`).join('')+'<option value="__new__">+ New Category...</option>';
+if(selected&&cats.includes(selected))sel.value=selected;else if(cats.length)sel.value=cats[0];sel.dataset.prev=sel.value;
+}
+
+function refreshCategoryUI(){
+const box=document.getElementById('edCategoryList');if(!box)return;const counts={};SIGNATURE_DISHES.forEach(d=>{counts[d.category]=(counts[d.category]||0)+1});const cats=getAllCategories();
+box.innerHTML=cats.map(c=>{const n=counts[c]||0;const isCustom=customCats.includes(c);return`<span class="cat-pill" style="${isCustom?'background:#e0f2fe;color:#075985':''}">${escapeHtmlText(c)} (${n} dish${n===1?'':'es'})</span>`}).join('');
+}
+
+function fillIngCategorySelect(selected){
+const sel=document.getElementById('edIngCategory');if(!sel)return;const set=new Set(ING_BASE_CATS);RAW_DB.forEach(x=>{if(x.category&&x.category!=='Sub-Recipes')set.add(x.category)});const cats=[...set];
+sel.innerHTML=cats.map(c=>`<option value="${escapeHtmlAttr(c)}">${escapeHtmlText(c)}</option>`).join('');
+if(selected&&cats.includes(selected))sel.value=selected;
+}
+
+function escapeHtmlText(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function escapeHtmlAttr(s){return escapeHtmlText(s).replace(/`/g,'&#96;')}
+
+function refreshDishSelect(selectedUid){
+const sel=document.getElementById('edDishSelect');if(!sel)return;
+sel.innerHTML='<option value="">-- Select Dish --</option>'+SIGNATURE_DISHES.map(d=>{const custom=d.uid&&d.uid.startsWith('c-');return`<option value="${escapeHtmlAttr(d.uid)}" ${d.uid===selectedUid?'selected':''}>${custom?'[Custom] ':''}${escapeHtmlText(d.category)} • ${escapeHtmlText(d.name)}</option>`}).join('');
+if(selectedUid&&SIGNATURE_DISHES.some(d=>d.uid===selectedUid))sel.value=selectedUid;else sel.value='';
+}
+
+function loadDishToEditor(uid){
+const dish=SIGNATURE_DISHES.find(d=>d.uid===uid);if(!dish){clearDishForm();return}
+currentDishUid=uid;
+document.getElementById('edDishName').value=dish.name||'';
+fillDishCategorySelect(dish.category||'');
+document.getElementById('edDishMethod').value=dish.method||'';
+document.getElementById('edDishCode').value=dish.janaCode||'';
+document.getElementById('edDishPax').value=dish.pax||1;
+document.getElementById('edDishDesc').value=dish.desc||'';
+document.getElementById('edDishMenuPrice').value=(dish.sheet&&dish.sheet.menu)?Number(dish.sheet.menu).toFixed(2):'';
+const rowsEl=document.getElementById('edDishRows');rowsEl.innerHTML='';
+(dish.items||[]).forEach(it=>addItemRow('edDishRows',it.code,it.grams,it.yieldPct||100));
+updateEditorSummaries();refreshDishSelect(uid);
+}
+
+function clearDishForm(){
+currentDishUid='';
+document.getElementById('edDishName').value='';
+fillDishCategorySelect('');
+document.getElementById('edDishMethod').value='';
+document.getElementById('edDishCode').value='';
+document.getElementById('edDishPax').value=1;
+document.getElementById('edDishDesc').value='';
+document.getElementById('edDishMenuPrice').value='';
+document.getElementById('edDishRows').innerHTML='';
+addItemRow('edDishRows',defaultIngredientCode(),100,100);
+updateEditorSummaries();refreshDishSelect('');
+}
+
+function fcMakeSheet(cost,menu){
+const sp29=cost/0.29,spIncl=sp29*1.15,minus15=menu/1.15,gpAed=minus15-cost,gpPct=minus15>0?Math.round((gpAed/minus15)*100):0,fcPct=minus15>0?Math.round((cost/minus15)*100):0;
+return{cost,sp29,spIncl,menu,minus15,gpAed,gpPct,fcPct};
+}
+
+function saveDish(asCopy){
+const nameRaw=(document.getElementById('edDishName').value||'').trim();if(!nameRaw){showToast('Enter dish name');return}
+const name=asCopy?(nameRaw.includes('(Copy)')?nameRaw:nameRaw+' (Copy)'):nameRaw;
+const category=document.getElementById('edDishCategory').value;if(!category||category==='__new__'){showToast('Select category');return}
+const items=collectRows('edDishRows');const calc=fcCalcFromItems(items);const menuPrice=parseFloat(document.getElementById('edDishMenuPrice').value);
+const sheet=(Number.isFinite(menuPrice)&&menuPrice>0)?fcMakeSheet(calc.cost,menuPrice):null;
+let uid=currentDishUid;
+if(asCopy||!uid||!SIGNATURE_DISHES.some(d=>d.uid===uid)){uid='c-'+Date.now()+'-'+Math.floor(Math.random()*1000)}
+const dish={uid,name,category,pax:Math.max(1,parseInt(document.getElementById('edDishPax').value,10)||1),method:(document.getElementById('edDishMethod').value||'').trim()||'Standard',desc:(document.getElementById('edDishDesc').value||'').trim(),janaCode:(document.getElementById('edDishCode').value||'').trim(),sheet,items};
+const idx=SIGNATURE_DISHES.findIndex(d=>d.uid===uid);if(idx>=0)SIGNATURE_DISHES[idx]=dish;else SIGNATURE_DISHES.push(dish);
+if(BASE_DISH_UIDS.has(uid)){dishOverrides[uid]=dish;writeJSON(P.dishOverrides,dishOverrides)}else{const ci=customDishes.findIndex(d=>d.uid===uid);if(ci>=0)customDishes[ci]=dish;else customDishes.push(dish);writeJSON(P.customDishes,customDishes)}
+currentDishUid=uid;refreshAllAfterEdit();refreshDishSelect(uid);loadDishToEditor(uid);showToast(`Saved dish "${dish.name}"`);
+}
+
+function deleteDish(){
+if(!currentDishUid){showToast('Select a dish first');return}
+const dish=SIGNATURE_DISHES.find(d=>d.uid===currentDishUid);if(!dish){showToast('Dish not found');return}
+if(!window.confirm(`Delete dish "${dish.name}"?`))return;
+SIGNATURE_DISHES.splice(SIGNATURE_DISHES.findIndex(d=>d.uid===currentDishUid),1);
+if(BASE_DISH_UIDS.has(currentDishUid)){if(!deletedDishes.includes(currentDishUid))deletedDishes.push(currentDishUid);writeJSON(P.deletedDishes,deletedDishes);delete dishOverrides[currentDishUid];writeJSON(P.dishOverrides,dishOverrides)}else{customDishes=customDishes.filter(d=>d.uid!==currentDishUid);writeJSON(P.customDishes,customDishes)}
+clearDishForm();refreshAllAfterEdit();showToast(`Deleted "${dish.name}"`);
+}
+
+function refreshSubSelect(selectedCode){
+const sel=document.getElementById('edSubSelect');if(!sel)return;
+sel.innerHTML='<option value="">-- Select Sub-Recipe --</option>'+SUB_RECIPES.map(sr=>{const custom=!BASE_SUB_CODES.has(sr.code);return`<option value="${escapeHtmlAttr(sr.code)}" ${sr.code===selectedCode?'selected':''}>${custom?'[Custom] ':''}${sr.code} • ${escapeHtmlText(sr.name)} (${escapeHtmlText(sr.category)})</option>`}).join('');
+sel.value=selectedCode&&SUB_RECIPES.some(sr=>sr.code===selectedCode)?selectedCode:'';
+}
+
+function fillSubGroupSelect(selected){const sel=document.getElementById('edSubGroup');if(!sel)return;sel.innerHTML=METHOD_GROUPS.map(g=>`<option value="${escapeHtmlAttr(g)}" ${g===selected?'selected':''}>${escapeHtmlText(g)}</option>`).join('');if(selected&&METHOD_GROUPS.includes(selected))sel.value=selected}
+
+function loadSubToEditor(code){
+const sr=SUB_RECIPES.find(x=>x.code===code);if(!sr){clearSubForm();return}
+currentSubCode=code;
+document.getElementById('edSubName').value=sr.name||'';
+fillSubGroupSelect(sr.category||'Baking');
+document.getElementById('edSubMethod').value=sr.method||'';
+document.getElementById('edSubYield').value=sr.yieldGrams||500;
+document.getElementById('edSubDesc').value=sr.desc||'';
+const rowsEl=document.getElementById('edSubRows');rowsEl.innerHTML='';
+(sr.items||[]).forEach(it=>addItemRow('edSubRows',it.code,it.grams,it.yieldPct||100));
+updateEditorSummaries();refreshSubSelect(code);
+}
+
+function clearSubForm(){
+currentSubCode='';
+document.getElementById('edSubName').value='';
+fillSubGroupSelect('Baking');
+document.getElementById('edSubMethod').value='';
+document.getElementById('edSubYield').value=500;
+document.getElementById('edSubDesc').value='';
+document.getElementById('edSubRows').innerHTML='';
+addItemRow('edSubRows',defaultIngredientCode(),100,100);
+updateEditorSummaries();refreshSubSelect('');
+}
+
+function saveSub(){
+const name=(document.getElementById('edSubName').value||'').trim();if(!name){showToast('Enter sub-recipe name');return}
+const group=document.getElementById('edSubGroup').value||'Baking',method=(document.getElementById('edSubMethod').value||'').trim()||group,yieldGrams=Math.max(1,parseInt(document.getElementById('edSubYield').value,10)||500),desc=(document.getElementById('edSubDesc').value||'').trim(),items=collectRows('edSubRows');
+let code=currentSubCode;
+if(!code||!SUB_RECIPES.some(sr=>sr.code===code)){let maxNum=0;SUB_RECIPES.forEach(sr=>{const m=/^SR-(\d+)$/.exec(sr.code);if(m)maxNum=Math.max(maxNum,+m[1])});code='SR-'+String(maxNum+1).padStart(3,'0')}
+const sr={code,uid:code,name,category:group,method,yieldGrams,desc,items};
+const idx=SUB_RECIPES.findIndex(x=>x.code===code);if(idx>=0)SUB_RECIPES[idx]=sr;else SUB_RECIPES.push(sr);
+if(BASE_SUB_CODES.has(code)){subOverrides[code]=sr;writeJSON(P.subOverrides,subOverrides)}else{const ci=customSubs.findIndex(x=>x.code===code);if(ci>=0)customSubs[ci]=sr;else customSubs.push(sr);writeJSON(P.customSubs,customSubs)}
+currentSubCode=code;refreshSubDbItems();refreshAllAfterEdit();refreshSubSelect(code);loadSubToEditor(code);showToast(`Saved sub-recipe "${sr.name}" (${code})`);
+}
+
+function deleteSub(){
+if(!currentSubCode){showToast('Select a sub-recipe first');return}
+const sr=SUB_RECIPES.find(x=>x.code===currentSubCode);if(!sr){showToast('Sub-recipe not found');return}
+if(fcIsCodeUsed(currentSubCode)){showToast('Cannot delete: used in a dish/sub-recipe');return}
+if(!window.confirm(`Delete sub-recipe "${sr.name}" (${sr.code})?`))return;
+SUB_RECIPES.splice(SUB_RECIPES.findIndex(x=>x.code===currentSubCode),1);
+for(let i=FOOD_COURT_DB.length-1;i>=0;i--){if(FOOD_COURT_DB[i].code===currentSubCode&&FOOD_COURT_DB[i].category==='Sub-Recipes')FOOD_COURT_DB.splice(i,1)}
+if(BASE_SUB_CODES.has(currentSubCode)){if(!deletedSubs.includes(currentSubCode))deletedSubs.push(currentSubCode);writeJSON(P.deletedSubs,deletedSubs);delete subOverrides[currentSubCode];writeJSON(P.subOverrides,subOverrides)}else{customSubs=customSubs.filter(x=>x.code!==currentSubCode);writeJSON(P.customSubs,customSubs)}
+clearSubForm();refreshSubDbItems();refreshAllAfterEdit();showToast(`Deleted sub-recipe "${sr.name}"`);
+}
+
+function refreshIngSelect(selectedCode){
+const sel=document.getElementById('edIngSelect');if(!sel)return;const seen=new Set(),list=[];
+FOOD_COURT_DB.forEach(x=>{if(x.category==='Sub-Recipes')return;if(seen.has(x.code))return;seen.add(x.code);list.push(x)});
+list.sort((a,b)=>(a.code||'').localeCompare(b.code||''));
+sel.innerHTML='<option value="">-- New Ingredient --</option>'+list.map(x=>`<option value="${escapeHtmlAttr(x.code)}" ${x.code===selectedCode?'selected':''}>${escapeHtmlText(x.code)} • ${escapeHtmlText(x.name)} (${escapeHtmlText(x.category)})</option>`).join('');
+sel.value=selectedCode&&list.some(x=>x.code===selectedCode)?selectedCode:'';
+}
+
+function loadIngToEditor(code){
+let item=null;if(code)item=FOOD_COURT_DB.find(x=>x.code===code&&x.category!=='Sub-Recipes')||RAW_DB.find(x=>x.code===code);
+if(!item){clearIngForm();return}
+currentIngCode=code;
+document.getElementById('edIngCode').value=item.code||'';
+document.getElementById('edIngCode').disabled=true;
+document.getElementById('edIngName').value=item.name||'';
+fillIngCategorySelect(item.category||'Pantry');
+document.getElementById('edIngUnit').value=item.unit||'KG';
+setIngField('edIngCost',item.costPerKgAed);setIngField('edIngKcal',item.kcal);setIngField('edIngProtein',item.protein);setIngField('edIngFat',item.fat);setIngField('edIngCarbs',item.carbs);setIngField('edIngFiber',item.fiber);setIngField('edIngSugar',item.sugar);setIngField('edIngSodium',item.sodium);setIngField('edIngK',item.k);setIngField('edIngCa',item.ca);setIngField('edIngP',item.p);setIngField('edIngMg',item.mg);setIngField('edIngFe',item.fe);setIngField('edIngZn',item.zn);setIngField('edIngVc',item.vc);
+refreshIngSelect(code);
+}
+
+function setIngField(id,val){const el=document.getElementById(id);if(el)el.value=(val===undefined||val===null||isNaN(Number(val)))?0:Number(val)}
+function getIngNum(id){const el=document.getElementById(id);const v=el?Number(el.value):0;return Number.isFinite(v)?Math.max(0,v):0}
+
+function clearIngForm(){
+currentIngCode='';
+document.getElementById('edIngCode').value='';
+document.getElementById('edIngCode').disabled=false;
+document.getElementById('edIngName').value='';
+fillIngCategorySelect('Pantry');
+document.getElementById('edIngUnit').value='KG';
+['edIngCost','edIngKcal','edIngProtein','edIngFat','edIngCarbs','edIngFiber','edIngSugar','edIngSodium','edIngK','edIngCa','edIngP','edIngMg','edIngFe','edIngZn','edIngVc'].forEach(id=>setIngField(id,0));
+refreshIngSelect('');
+}
+
+function saveIngredient(){
+const name=(document.getElementById('edIngName').value||'').trim();if(!name){showToast('Enter ingredient name');return}
+let code=(document.getElementById('edIngCode').value||'').trim();
+const existing=code?(FOOD_COURT_DB.find(x=>x.code===code&&x.category!=='Sub-Recipes')||RAW_DB.find(x=>x.code===code)):null;
+if(existing&&code!==currentIngCode){showToast('Code already exists');return}
+if(!code){let n=1;while(FOOD_COURT_DB.some(x=>x.code===('X-'+String(n).padStart(3,'0'))))n++;code='X-'+String(n).padStart(3,'0');document.getElementById('edIngCode').value=code}
+const data={code,name,category:document.getElementById('edIngCategory').value||'Pantry',unit:(document.getElementById('edIngUnit').value||'KG').trim(),costPerKgAed:getIngNum('edIngCost'),kcal:getIngNum('edIngKcal'),protein:getIngNum('edIngProtein'),fat:getIngNum('edIngFat'),carbs:getIngNum('edIngCarbs'),fiber:getIngNum('edIngFiber'),sugar:getIngNum('edIngSugar'),sodium:getIngNum('edIngSodium'),k:getIngNum('edIngK'),ca:getIngNum('edIngCa'),p:getIngNum('edIngP'),mg:getIngNum('edIngMg'),fe:getIngNum('edIngFe'),zn:getIngNum('edIngZn'),vc:getIngNum('edIngVc')};
+let raw=RAW_DB.find(x=>x.code===code);if(raw)Object.assign(raw,data);else RAW_DB.push({...data});
+let db=FOOD_COURT_DB.find(x=>x.code===code&&x.category!=='Sub-Recipes');if(db)Object.assign(db,data);else FOOD_COURT_DB.push({...data});
+if(BASE_ING_CODES.has(code)){ingOverrides[code]=data;writeJSON(P.ingOverrides,ingOverrides)}else{const ci=customIngs.findIndex(x=>x.code===code);if(ci>=0)customIngs[ci]=data;else customIngs.push(data);writeJSON(P.customIngs,customIngs)}
+currentIngCode=code;document.getElementById('edIngCode').disabled=true;refreshSubDbItems();refreshAllAfterEdit();refreshIngSelect(code);loadIngToEditor(code);showToast(`Saved ingredient "${name}" (${code})`);
+}
+
+function deleteIngredient(){
+if(!currentIngCode){showToast('Select an ingredient first');return}
+const item=FOOD_COURT_DB.find(x=>x.code===currentIngCode&&x.category!=='Sub-Recipes')||RAW_DB.find(x=>x.code===currentIngCode);
+if(!item){showToast('Ingredient not found');return}
+if(fcIsCodeUsed(currentIngCode)){showToast('Cannot delete: used in a recipe/sub-recipe');return}
+if(!window.confirm(`Delete ingredient "${item.name}" (${item.code})?`))return;
+for(let i=RAW_DB.length-1;i>=0;i--){if(RAW_DB[i].code===currentIngCode)RAW_DB.splice(i,1)}
+for(let i=FOOD_COURT_DB.length-1;i>=0;i--){if(FOOD_COURT_DB[i].code===currentIngCode&&FOOD_COURT_DB[i].category!=='Sub-Recipes')FOOD_COURT_DB.splice(i,1)}
+if(BASE_ING_CODES.has(currentIngCode)){if(!deletedIngs.includes(currentIngCode))deletedIngs.push(currentIngCode);writeJSON(P.deletedIngs,deletedIngs);delete ingOverrides[currentIngCode];writeJSON(P.ingOverrides,ingOverrides)}else{customIngs=customIngs.filter(x=>x.code!==currentIngCode);writeJSON(P.customIngs,customIngs)}
+clearIngForm();refreshSubDbItems();refreshAllAfterEdit();showToast(`Deleted ingredient "${item.name}"`);
+}
+
+function reloadPersistedVars(){
+deletedDishes=readJSON(P.deletedDishes,[]);dishOverrides=readJSON(P.dishOverrides,{});customDishes=readJSON(P.customDishes,[]);
+deletedSubs=readJSON(P.deletedSubs,[]);subOverrides=readJSON(P.subOverrides,{});customSubs=readJSON(P.customSubs,[]);
+deletedIngs=readJSON(P.deletedIngs,[]);ingOverrides=readJSON(P.ingOverrides,{});customIngs=readJSON(P.customIngs,[]);customCats=readJSON(P.customCats,[]);
+}
+
+function fcApplySavedEdits(){
+deletedIngs.forEach(code=>{for(let i=RAW_DB.length-1;i>=0;i--)if(RAW_DB[i].code===code)RAW_DB.splice(i,1);for(let i=FOOD_COURT_DB.length-1;i>=0;i--)if(FOOD_COURT_DB[i].code===code&&FOOD_COURT_DB[i].category!=='Sub-Recipes')FOOD_COURT_DB.splice(i,1)});
+customIngs.forEach(ci=>{if(!RAW_DB.some(x=>x.code===ci.code))RAW_DB.push({...ci});if(!FOOD_COURT_DB.some(x=>x.code===ci.code&&x.category!=='Sub-Recipes'))FOOD_COURT_DB.push({...ci})});
+Object.keys(ingOverrides).forEach(code=>{const ov=ingOverrides[code];const raw=RAW_DB.find(x=>x.code===code);if(raw)Object.assign(raw,ov);const db=FOOD_COURT_DB.find(x=>x.code===code&&x.category!=='Sub-Recipes');if(db)Object.assign(db,ov)});
+deletedSubs.forEach(code=>{const idx=SUB_RECIPES.findIndex(sr=>sr.code===code);if(idx>=0)SUB_RECIPES.splice(idx,1)});
+customSubs.forEach(cs=>{if(!SUB_RECIPES.some(sr=>sr.code===cs.code))SUB_RECIPES.push({...cs,uid:cs.code})});
+Object.keys(subOverrides).forEach(code=>{const ov=subOverrides[code];const idx=SUB_RECIPES.findIndex(sr=>sr.code===code);if(idx>=0)SUB_RECIPES[idx]={...ov,uid:code}});
+SIGNATURE_DISHES.forEach((d,i)=>{if(!d.uid)d.uid='d-'+i});
+deletedDishes.forEach(uid=>{const idx=SIGNATURE_DISHES.findIndex(d=>d.uid===uid);if(idx>=0)SIGNATURE_DISHES.splice(idx,1)});
+Object.keys(dishOverrides).forEach(uid=>{const ov=dishOverrides[uid];const idx=SIGNATURE_DISHES.findIndex(d=>d.uid===uid);if(idx>=0)SIGNATURE_DISHES[idx]={...ov,uid}});
+customDishes.forEach(cd=>{if(!cd.uid)cd.uid='c-'+Date.now()+'-'+Math.floor(Math.random()*1000);const idx=SIGNATURE_DISHES.findIndex(d=>d.uid===cd.uid);if(idx>=0)SIGNATURE_DISHES[idx]={...cd};else SIGNATURE_DISHES.push({...cd})});
+refreshSubDbItems();
+}
+
+function renderAllMain(){
+try{renderCalc()}catch(e){}
+try{renderSignature()}catch(e){}
+try{renderSubRecipes()}catch(e){}
+try{renderEngineering()}catch(e){}
+try{renderCodes()}catch(e){}
+}
+
+function refreshAllAfterEdit(){
+refreshSubDbItems();
+refreshDishSelect(currentDishUid);
+refreshSubSelect(currentSubCode);
+refreshIngSelect(currentIngCode);
+refreshCategoryUI();
+updateEditorSummaries();
+renderAllMain();
+}
+
+// Bind Editor UI
+document.querySelectorAll('[data-editor-tab]').forEach(btn=>{
+btn.addEventListener('click',()=>{
+const target=btn.dataset.editorTab;
+document.querySelectorAll('[data-editor-tab]').forEach(b=>{b.classList.remove('btn-dark');b.classList.add('btn-light')});
+btn.classList.remove('btn-light');btn.classList.add('btn-dark');
+['dish','sub','ing','cat'].forEach(k=>{const p=document.getElementById('edPanel-'+k);if(p)p.classList.toggle('hidden',k!==target)});
+});
+});
+
+document.getElementById('edDishSelect').addEventListener('change',e=>{if(e.target.value)loadDishToEditor(e.target.value);else clearDishForm()});
+document.getElementById('edDishNewBtn').addEventListener('click',clearDishForm);
+document.getElementById('edDishClear').addEventListener('click',clearDishForm);
+document.getElementById('edDishDeleteBtn').addEventListener('click',deleteDish);
+document.getElementById('edDishSave').addEventListener('click',()=>saveDish(false));
+document.getElementById('edDishSaveCopy').addEventListener('click',()=>saveDish(true));
+document.getElementById('edDishAddRow').addEventListener('click',()=>addItemRow('edDishRows',defaultIngredientCode(),100,100));
+document.getElementById('edDishMenuPrice').addEventListener('input',updateEditorSummaries);
+document.getElementById('edDishCategory').addEventListener('change',function(){
+if(this.value==='__new__'){const name=(window.prompt('New category name:')||'').trim();if(name){if(!customCats.includes(name)){customCats.push(name);writeJSON(P.customCats,customCats)}fillDishCategorySelect(name);refreshCategoryUI()}else{fillDishCategorySelect(this.dataset.prev||'')}}else{this.dataset.prev=this.value}
+});
+
+document.getElementById('edSubSelect').addEventListener('change',e=>{if(e.target.value)loadSubToEditor(e.target.value);else clearSubForm()});
+document.getElementById('edSubNewBtn').addEventListener('click',clearSubForm);
+document.getElementById('edSubClear').addEventListener('click',clearSubForm);
+document.getElementById('edSubDeleteBtn').addEventListener('click',deleteSub);
+document.getElementById('edSubSave').addEventListener('click',saveSub);
+document.getElementById('edSubAddRow').addEventListener('click',()=>addItemRow('edSubRows',defaultIngredientCode(),100,100));
+
+document.getElementById('edIngSelect').addEventListener('change',e=>{if(e.target.value)loadIngToEditor(e.target.value);else clearIngForm()});
+document.getElementById('edIngNewBtn').addEventListener('click',clearIngForm);
+document.getElementById('edIngClear').addEventListener('click',clearIngForm);
+document.getElementById('edIngDeleteBtn').addEventListener('click',deleteIngredient);
+document.getElementById('edIngSave').addEventListener('click',saveIngredient);
+
+document.getElementById('edAddCategory').addEventListener('click',()=>{
+const name=(document.getElementById('edNewCategory').value||'').trim();if(!name){showToast('Enter category name');return}
+const exists=getAllCategories().some(c=>c.toLowerCase()===name.toLowerCase());if(exists){showToast('Category already exists');return}
+customCats.push(name);writeJSON(P.customCats,customCats);document.getElementById('edNewCategory').value='';
+refreshCategoryUI();fillDishCategorySelect(name);showToast(`Added category "${name}"`);
+});
+
+function initEditorSelections(){
+fillDishCategorySelect('');fillIngCategorySelect('Pantry');fillSubGroupSelect('Baking');refreshCategoryUI();
+if(SIGNATURE_DISHES.length)loadDishToEditor(SIGNATURE_DISHES[0].uid);else clearDishForm();
+if(SUB_RECIPES.length)loadSubToEditor(SUB_RECIPES[0].code);else clearSubForm();
+const firstIng=FOOD_COURT_DB.find(x=>x.category!=='Sub-Recipes');if(firstIng)loadIngToEditor(firstIng.code);else clearIngForm();
+}
+
+async function init(){
+const sigCat=document.getElementById('sigCategorySelect');
+const sigCats=[...new Set(SIGNATURE_DISHES.map(d=>d.category))];
+sigCat.innerHTML='<option value="All">All Categories ('+SIGNATURE_DISHES.length+')</option>'+sigCats.map(c=>`<option value="${c}">${c} (${SIGNATURE_DISHES.filter(d=>d.category===c).length})</option>`).join('');
+sigCat.addEventListener('change',e=>{state.sigCategory=e.target.value;renderSignature()});
+document.getElementById('sigSearchInput').addEventListener('input',renderSignature);
+
+const codesCat=document.getElementById('codesCategorySelect');
+codesCat.innerHTML='<option value="All">All Categories ('+FOOD_COURT_DB.length+')</option>'+[...new Set(FOOD_COURT_DB.map(i=>i.category))].sort().map(c=>`<option value="${c}">${c} (${FOOD_COURT_DB.filter(i=>i.category===c).length})</option>`).join('');
+codesCat.addEventListener('change',e=>{state.codesCategory=e.target.value;renderCodes()});
+
+// Load cloud first if configured
+await fcCloudLoadAll();
+reloadPersistedVars();
+fcApplySavedEdits();
+state.currency=sGet('fc_currency',state.currency);
+state.vatPct=+sGet('fc_vat_pct',String(state.vatPct))||state.vatPct;
+document.getElementById('currencySelect').value=state.currency;
+
+initEditorSelections();
+renderAllMain();
+}
+init();
+</script>
+</body>
+</html>
